@@ -1,0 +1,17 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+type Fulfillment @key(fields: "id") {
+  id: ID!
+  orderId: ID!
+  carrier: String!
+  status: String!
+}
+
+type Query {
+  fulfillment(id: ID!): Fulfillment
+}
+
+type Subscription {
+  fulfillmentStatusChanged(id: ID!): Fulfillment
+}

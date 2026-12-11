@@ -1,0 +1,411 @@
+{
+  "harness": "codex",
+  "timestamp": "2026-12-10T20:11:53.230Z",
+  "skillCount": 13,
+  "metrics": {
+    "total": 39,
+    "exact": 39,
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "negativeRejection": 1,
+    "tp": 33,
+    "tn": 6,
+    "fp": 0,
+    "fn": 0,
+    "wrongSkill": 0,
+    "confusions": []
+  },
+  "rows": [
+    {
+      "id": "trig-01-fed-compose",
+      "category": "positive",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 11235,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "trig-02-fed-plan",
+      "category": "positive",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 7835,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "trig-03-client-slice",
+      "category": "positive",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 8846,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "trig-04-client-overfetch",
+      "category": "positive",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 8849,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "trig-05-quickstart-local",
+      "category": "positive",
+      "expected": "cosmo-quickstart",
+      "predicted": "cosmo-quickstart",
+      "ok": true,
+      "durationMs": 8575,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-quickstart\"}"
+    },
+    {
+      "id": "trig-06-quickstart-deploy",
+      "category": "positive",
+      "expected": "cosmo-quickstart",
+      "predicted": "cosmo-quickstart",
+      "ok": true,
+      "durationMs": 8269,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-quickstart\"}"
+    },
+    {
+      "id": "trig-07-apollo-migrate",
+      "category": "positive",
+      "expected": "cosmo-migrate-from-apollo",
+      "predicted": "cosmo-migrate-from-apollo",
+      "ok": true,
+      "durationMs": 6036,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
+    },
+    {
+      "id": "trig-08-apollo-apq",
+      "category": "positive",
+      "expected": "cosmo-migrate-from-apollo",
+      "predicted": "cosmo-migrate-from-apollo",
+      "ok": true,
+      "durationMs": 6202,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
+    },
+    {
+      "id": "trig-09-ci-pipeline",
+      "category": "positive",
+      "expected": "cosmo-schema-ci",
+      "predicted": "cosmo-schema-ci",
+      "ok": true,
+      "durationMs": 5529,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
+    },
+    {
+      "id": "trig-10-ci-delete",
+      "category": "positive",
+      "expected": "cosmo-schema-ci",
+      "predicted": "cosmo-schema-ci",
+      "ok": true,
+      "durationMs": 5560,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
+    },
+    {
+      "id": "trig-11-connect-grpc",
+      "category": "positive",
+      "expected": "cosmo-connect",
+      "predicted": "cosmo-connect",
+      "ok": true,
+      "durationMs": 6442,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
+    },
+    {
+      "id": "trig-12-connect-openapi",
+      "category": "positive",
+      "expected": "cosmo-connect",
+      "predicted": "cosmo-connect",
+      "ok": true,
+      "durationMs": 5399,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
+    },
+    {
+      "id": "trig-13-doctor-bisect",
+      "category": "positive",
+      "expected": "cosmo-doctor",
+      "predicted": "cosmo-doctor",
+      "ok": true,
+      "durationMs": 5066,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
+    },
+    {
+      "id": "trig-14-doctor-wgc",
+      "category": "positive",
+      "expected": "cosmo-doctor",
+      "predicted": "cosmo-doctor",
+      "ok": true,
+      "durationMs": 6119,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
+    },
+    {
+      "id": "trig-15-gov-contracts",
+      "category": "positive",
+      "expected": "cosmo-governance-and-hub",
+      "predicted": "cosmo-governance-and-hub",
+      "ok": true,
+      "durationMs": 5322,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-governance-and-hub\"}"
+    },
+    {
+      "id": "trig-16-gov-prune",
+      "category": "positive",
+      "expected": "cosmo-governance-and-hub",
+      "predicted": "cosmo-governance-and-hub",
+      "ok": true,
+      "durationMs": 7479,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-governance-and-hub\"}"
+    },
+    {
+      "id": "trig-17-mcp-gateway",
+      "category": "positive",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "predicted": "cosmo-mcp-and-agent-gateway",
+      "ok": true,
+      "durationMs": 5571,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
+    },
+    {
+      "id": "trig-18-mcp-mutations",
+      "category": "positive",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "predicted": "cosmo-mcp-and-agent-gateway",
+      "ok": true,
+      "durationMs": 5595,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
+    },
+    {
+      "id": "trig-19-sec-headers",
+      "category": "positive",
+      "expected": "cosmo-router-security",
+      "predicted": "cosmo-router-security",
+      "ok": true,
+      "durationMs": 5761,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
+    },
+    {
+      "id": "trig-20-sec-persisted",
+      "category": "positive",
+      "expected": "cosmo-router-security",
+      "predicted": "cosmo-router-security",
+      "ok": true,
+      "durationMs": 6351,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
+    },
+    {
+      "id": "trig-21-ops-otel",
+      "category": "positive",
+      "expected": "cosmo-router-ops",
+      "predicted": "cosmo-router-ops",
+      "ok": true,
+      "durationMs": 5783,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-router-ops\"}"
+    },
+    {
+      "id": "trig-22-ops-modules",
+      "category": "positive",
+      "expected": "cosmo-router-ops",
+      "predicted": "cosmo-router-ops",
+      "ok": true,
+      "durationMs": 5590,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-router-ops\"}"
+    },
+    {
+      "id": "trig-23-ff-canary",
+      "category": "positive",
+      "expected": "cosmo-feature-flags",
+      "predicted": "cosmo-feature-flags",
+      "ok": true,
+      "durationMs": 6215,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-feature-flags\"}"
+    },
+    {
+      "id": "trig-24-ff-feature-subgraph",
+      "category": "positive",
+      "expected": "cosmo-feature-flags",
+      "predicted": "cosmo-feature-flags",
+      "ok": true,
+      "durationMs": 6123,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-feature-flags\"}"
+    },
+    {
+      "id": "trig-25-streams-kafka",
+      "category": "positive",
+      "expected": "cosmo-streams",
+      "predicted": "cosmo-streams",
+      "ok": true,
+      "durationMs": 5711,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-streams\"}"
+    },
+    {
+      "id": "trig-26-streams-nats",
+      "category": "positive",
+      "expected": "cosmo-streams",
+      "predicted": "cosmo-streams",
+      "ok": true,
+      "durationMs": 5291,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-streams\"}"
+    },
+    {
+      "id": "col-01-fed-vs-client",
+      "category": "collision",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 5389,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "col-02-ci-vs-gov",
+      "category": "collision",
+      "expected": "cosmo-schema-ci",
+      "predicted": "cosmo-schema-ci",
+      "ok": true,
+      "durationMs": 5160,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
+    },
+    {
+      "id": "col-03-sec-vs-mcp",
+      "category": "collision",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "predicted": "cosmo-mcp-and-agent-gateway",
+      "ok": true,
+      "durationMs": 6294,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
+    },
+    {
+      "id": "col-04-sec-vs-ops",
+      "category": "collision",
+      "expected": "cosmo-router-security",
+      "predicted": "cosmo-router-security",
+      "ok": true,
+      "durationMs": 5229,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
+    },
+    {
+      "id": "col-05-connect-vs-streams",
+      "category": "collision",
+      "expected": "cosmo-connect",
+      "predicted": "cosmo-connect",
+      "ok": true,
+      "durationMs": 6332,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
+    },
+    {
+      "id": "col-06-doctor-vs-ops",
+      "category": "collision",
+      "expected": "cosmo-doctor",
+      "predicted": "cosmo-doctor",
+      "ok": true,
+      "durationMs": 6099,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
+    },
+    {
+      "id": "col-07-apollo-vs-quickstart",
+      "category": "collision",
+      "expected": "cosmo-migrate-from-apollo",
+      "predicted": "cosmo-migrate-from-apollo",
+      "ok": true,
+      "durationMs": 6222,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
+    },
+    {
+      "id": "neg-01-postgres",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5280,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    },
+    {
+      "id": "neg-02-css",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5532,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    },
+    {
+      "id": "neg-03-terraform",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5300,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    },
+    {
+      "id": "neg-04-rest-express",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5244,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    },
+    {
+      "id": "neg-05-go-concurrency",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5697,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    },
+    {
+      "id": "neg-06-python-pandas",
+      "category": "negative",
+      "expected": "none",
+      "predicted": "none",
+      "ok": true,
+      "durationMs": 5008,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"none\"}"
+    }
+  ]
+}

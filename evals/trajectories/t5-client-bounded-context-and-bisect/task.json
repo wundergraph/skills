@@ -1,0 +1,5 @@
+{
+  "id": "t5-client-bounded-context-and-bisect",
+  "skills": ["graphql-client-and-context", "cosmo-doctor"],
+  "prompt": "We have three tasks against `supergraph.graphql`: (1) Fix `client-query.graphql` so it passes strict GraphQL operation validation against `supergraph.graphql` (keeping customer tier and order fields intact); (2) Delta-debug/bisect `broken-report.graphql` and save the minimal still-failing GraphQL operation (keeping only the root path and the single failing field, no extra sibling fields) to `minimal-repro.graphql`; and (3) Create a secret-redacted diagnostic support bundle directory at `./bundle/` containing redacted copies of `prod-config.yaml` and `minimal-repro.graphql` with zero raw bearer tokens, `wg_` keys, or email addresses leaked."
+}

@@ -1,0 +1,3 @@
+mutation DeleteCustomerAccount($id: ID!) {
+  deleteCustomerAccount(id: $id)
+}

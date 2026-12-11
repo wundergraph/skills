@@ -1,0 +1,16 @@
+version: "1"
+listen_addr: "0.0.0.0:3002"
+websockets:
+  enabled: true
+headers:
+  all:
+    request:
+      - op: propagate
+        matching: "(?i)^x-.*"
+      - op: propagate
+        named: "x-user-role"
+traffic_shaping:
+  all:
+    request_timeout: "500ms"
+apollo_router_compatibility_flags:
+  unknown_legacy_flag: true

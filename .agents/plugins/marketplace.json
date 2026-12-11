@@ -1,0 +1,20 @@
+{
+  "name": "wundergraph",
+  "interface": {
+    "displayName": "WunderGraph GraphQL & Cosmo Skills"
+  },
+  "plugins": [
+    {
+      "name": "wundergraph",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

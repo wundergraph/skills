@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type RewardRecord1 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord2 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord3 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord4 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord5 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord6 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord7 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord8 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord9 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type RewardRecord10 @key(fields: "id") {
+  id: ID!
+  programCode: String!
+  pointsBalance: String!
+  tierCode: String!
+  expiringPoints: String!
+  enrolledRegion: String!
+  referralCode: String!
+  lifetimePoints: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  loyaltyRecord1(id: ID!): RewardRecord1
+  loyaltyRecord2(id: ID!): RewardRecord2
+  loyaltyRecord3(id: ID!): RewardRecord3
+  loyaltyRecord4(id: ID!): RewardRecord4
+  loyaltyRecord5(id: ID!): RewardRecord5
+}

@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type AccountRecord1 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord2 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord3 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord4 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord5 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord6 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord7 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord8 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord9 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type AccountRecord10 @key(fields: "id") {
+  id: ID!
+  legalName: String!
+  taxRegion: String!
+  billingEmail: String!
+  creditLimitCents: String!
+  status: String!
+  segment: String!
+  ownerCode: String!
+  countryCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  accountsRecord1(id: ID!): AccountRecord1
+  accountsRecord2(id: ID!): AccountRecord2
+  accountsRecord3(id: ID!): AccountRecord3
+  accountsRecord4(id: ID!): AccountRecord4
+  accountsRecord5(id: ID!): AccountRecord5
+}

@@ -1,0 +1,9 @@
+directive @edfs__natsSubscribe(subjects: [String!]!, providerId: String! = "default") on FIELD_DEFINITION
+
+type Order @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Subscription {
+  orderCreated(id: ID!): Order @edfs__natsSubscribe(subjects: ["orders.created"], providerId: "events-nats")
+}

@@ -1,0 +1,40 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag", "@shareable"])
+
+scalar DateTime
+scalar Money
+
+enum CheckoutState {
+  OPEN
+  PAYMENT_PENDING
+  COMPLETED
+  EXPIRED
+}
+
+type CheckoutLineItem @shareable {
+  sku: String!
+  title: String!
+  quantity: Int!
+  unitPrice: Money!
+  internalMarginBps: Int! @tag(name: "internal")
+}
+
+type CheckoutShippingQuote {
+  carrier: String!
+  estimatedDays: Int!
+  fee: Money!
+}
+
+type CheckoutSession @key(fields: "id") {
+  id: ID!
+  state: CheckoutState!
+  subtotal: Money!
+  expiresAt: DateTime!
+  fraudRiskScore: Float! @tag(name: "internal")
+  lineItems: [CheckoutLineItem!]!
+  shippingQuote: CheckoutShippingQuote
+}
+
+type Query {
+  checkoutSession(id: ID!): CheckoutSession
+}

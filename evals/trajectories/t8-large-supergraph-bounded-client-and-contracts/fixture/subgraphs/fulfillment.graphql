@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type ShipmentRecord1 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord2 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord3 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord4 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord5 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord6 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord7 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord8 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord9 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type ShipmentRecord10 @key(fields: "id") {
+  id: ID!
+  carrier: String!
+  serviceLevel: String!
+  trackingNumber: String!
+  originHub: String!
+  destPostal: String!
+  weightKg: String!
+  insuredCents: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  fulfillmentRecord1(id: ID!): ShipmentRecord1
+  fulfillmentRecord2(id: ID!): ShipmentRecord2
+  fulfillmentRecord3(id: ID!): ShipmentRecord3
+  fulfillmentRecord4(id: ID!): ShipmentRecord4
+  fulfillmentRecord5(id: ID!): ShipmentRecord5
+}

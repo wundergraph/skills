@@ -1,0 +1,9 @@
+version: "1"
+listen_addr: "0.0.0.0:3002"
+events:
+  providers:
+    nats:
+      - id: "default"
+        url: "nats://nats.internal:4222"
+web_socket:
+  enabled: true

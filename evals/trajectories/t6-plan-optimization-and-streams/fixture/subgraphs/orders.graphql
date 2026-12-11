@@ -1,0 +1,16 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@override", "@shareable"])
+
+type Customer @key(fields: "id") {
+  id: ID!
+}
+
+type Order @key(fields: "id") {
+  id: ID!
+  total: Float!
+  customer: Customer!
+}
+
+type Query {
+  order(id: ID!): Order
+}

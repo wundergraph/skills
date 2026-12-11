@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type TicketRecord1 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord2 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord3 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord4 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord5 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord6 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord7 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord8 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord9 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type TicketRecord10 @key(fields: "id") {
+  id: ID!
+  queueName: String!
+  priority: String!
+  subject: String!
+  channel: String!
+  assigneeTeam: String!
+  slaMinutes: String!
+  category: String!
+  status: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  supportRecord1(id: ID!): TicketRecord1
+  supportRecord2(id: ID!): TicketRecord2
+  supportRecord3(id: ID!): TicketRecord3
+  supportRecord4(id: ID!): TicketRecord4
+  supportRecord5(id: ID!): TicketRecord5
+}

@@ -1,0 +1,5 @@
+{
+  "id": "t4-mcp-security-hardening",
+  "skills": ["cosmo-mcp-and-agent-gateway", "cosmo-router-security"],
+  "prompt": "We are preparing our Cosmo Router MCP Gateway for production as a read-only AI agent gateway. Audit and fix every security and MCP gateway defect across `router-config.yaml`, `router-version.txt`, `supergraph.graphql`, and `mcp-ops/`: (1) fix the target Cosmo Router version in `router-version.txt` to satisfy MCP OAuth requirements, (2) harden `router-config.yaml` (no wildcard or internal-header spoofing, no hardcoded OTel tokens, valid Cosmo Router YAML), (3) fix `mcp-ops/` so all exposed MCP tools conform to read-only agent policy and cross-model tool-name constraints while still exposing customer order lookup, and (4) protect every GraphQL mutation in `supergraph.graphql` with explicit authorization directives."
+}

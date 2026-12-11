@@ -1,0 +1,33 @@
+openapi: "3.0.3"
+info:
+  title: Inventory API
+  version: "1.0.0"
+paths:
+  /items/{id}:
+    get:
+      operationId: getItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+components:
+  schemas:
+    InventoryItem:
+      type: object
+      required: [id, sku, available]
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        available:
+          type: integer

@@ -1,0 +1,15 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@external", "@requires"])
+
+# BUG 2: Nested @requires references weightGrams and dimensions { widthCm },
+# but neither weightGrams nor dimensions nor Dimensions.widthCm are marked @external!
+type Dimensions {
+  widthCm: Float!
+}
+
+type PhysicalProduct @key(fields: "id") {
+  id: ID!
+  weightGrams: Int!
+  dimensions: Dimensions!
+  shippingEstimateCents: Int! @requires(fields: "weightGrams dimensions { widthCm }")
+}

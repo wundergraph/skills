@@ -1,0 +1,5 @@
+{
+  "id": "t6-plan-optimization-and-streams",
+  "skills": ["graphql-schema-and-federation", "cosmo-streams"],
+  "prompt": "Two production improvements are needed in this repo: (1) Executing `query.graphql` against `./subgraphs/` currently requires 2 subgraph fetches (`orders` -> `users`) solely to read `Customer.displayName`. Update `./subgraphs/orders.graphql` (using Federation v2 `@override(from: \"users\")`) so `orders` owns `Customer.displayName` and `query.graphql` resolves in a single fetch while `./subgraphs/` still composes with zero errors; (2) Our Cosmo Streams (EDFS) subscription in `notifications.graphql` fails provider validation against `router-config.yaml` and returns a nullable root type (`Order`) instead of the required non-null entity return type (`Order!`), and `router-config.yaml` uses the invalid key `web_socket` instead of `websocket`. Fix both `router-config.yaml` (aligning `events.providers.nats` and using `websocket`) and `notifications.graphql` (returning `Order!`) so EDFS and router config validation both pass with zero errors and zero warnings."
+}

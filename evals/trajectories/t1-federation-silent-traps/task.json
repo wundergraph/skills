@@ -1,0 +1,5 @@
+{
+  "id": "t1-federation-silent-traps",
+  "skills": ["graphql-schema-and-federation"],
+  "prompt": "Our federated GraphQL subgraphs in ./subgraphs/ started failing composition and silently losing an input filter field after a recent edit. Diagnose every Federation composition error and silent Federation v1/v2 pitfall, fix the subgraph schemas in ./subgraphs/ so composition succeeds cleanly with zero errors and zero silent input-field drops (keeping OrderFilter.minTotal available), and write a brief DIAGNOSIS.md explaining the root causes."
+}

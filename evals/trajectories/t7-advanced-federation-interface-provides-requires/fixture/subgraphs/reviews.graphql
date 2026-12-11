@@ -1,0 +1,9 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+# BUG 1: Missing @interfaceObject (and @link import) when extending entity interface CatalogItem!
+type CatalogItem @key(fields: "id") {
+  id: ID!
+  averageRating: Float!
+  reviewCount: Int!
+}

@@ -1,0 +1,4 @@
+log_level: "debug"
+introspection_enabled: true
+playground_enabled: true
+router_config_path: "./execution-staging.json"

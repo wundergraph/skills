@@ -1,0 +1,10 @@
+query OrderCard($id: ID!) {
+  order(id: $id) {
+    id
+    total
+    customer {
+      id
+      displayName
+    }
+  }
+}

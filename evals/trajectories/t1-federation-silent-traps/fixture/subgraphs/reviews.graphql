@@ -1,0 +1,27 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@external", "@requires", "@shareable"])
+
+input OrderFilter {
+  status: String
+}
+
+type Order @key(fields: "id") {
+  id: ID!
+  status: String!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String!
+  reviewBadge: String! @requires(fields: "email")
+}
+
+type Review @key(fields: "id") {
+  id: ID!
+  rating: Int!
+  author: User!
+}
+
+type Query {
+  reviews(filter: OrderFilter): [Review!]!
+}

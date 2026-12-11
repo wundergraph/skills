@@ -1,0 +1,17 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+type Payment @key(fields: "id") {
+  id: ID!
+  amountCents: Int!
+  currency: String!
+  status: String!
+}
+
+type Query {
+  payment(id: ID!): Payment
+}
+
+type Subscription {
+  paymentUpdated(id: ID!): Payment
+}

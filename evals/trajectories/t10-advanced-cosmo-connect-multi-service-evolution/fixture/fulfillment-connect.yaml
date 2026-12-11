@@ -1,0 +1,5 @@
+subgraph:
+  name: fulfillment
+  mode: standalone-grpc
+  routing_url: "https://fulfillment.internal:50051"
+  schema: "./subgraphs/fulfillment.graphql"

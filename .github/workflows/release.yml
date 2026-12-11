@@ -1,0 +1,191 @@
+name: Release (Auto on Merge to main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run full build, GoReleaser snapshot, and npm tarball smoke test without tagging or publishing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  plan-release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      should_release: ${{ steps.check.outputs.should_release }}
+      dry_run: ${{ steps.check.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determine whether release-meta.json version is unreleased
+        id: check
+        run: |
+          VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("release-meta.json","utf8")).version')"
+          TAG="v${VERSION}"
+          DRY_RUN="${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "dry_run=${DRY_RUN}" >> "$GITHUB_OUTPUT"
+
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Dry-run requested for ${TAG}; will run full build + smoke tests without publishing." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Tag \`${TAG}\` already exists on origin — skipping release. Bump \`release-meta.json\` via \`npm run release:bump -- <version>\` in a PR to publish a new release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Unreleased version \`${TAG}\` detected in \`release-meta.json\` — triggering automated release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  release:
+    needs: plan-release
+    if: ${{ needs.plan-release.outputs.should_release == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify formatting, contracts, manifests, lint, and zero leaks
+        run: |
+          UNFMT="$(gofmt -l ./cli)"
+          if [ -n "$UNFMT" ]; then
+            echo "ERROR: unformatted Go files: $UNFMT" >&2
+            exit 1
+          fi
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -o bin/wg-skills ./cli/cmd/wg-skills
+          go test -race ./...
+          node tooling/generate-manifests.mjs --check
+          node tooling/lint-skills.mjs
+          node tooling/check-confidentiality.mjs
+
+      - name: Pack deterministic Agent Skills Discovery v0.2.0 archives
+        run: node tooling/generate-manifests.mjs --pack-archives .skill-archives
+
+      - name: Install pinned Syft for SPDX SBOM generation
+        uses: anchore/sbom-action/download-syft@v0
+        with:
+          syft-version: v1.21.0
+
+      - name: Create and push release tag
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        env:
+          TAG: ${{ needs.plan-release.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            git tag -a "${TAG}" -m "Release ${TAG}"
+            git push origin "refs/tags/${TAG}"
+          fi
+
+      - name: Run GoReleaser (snapshot dry-run)
+        if: ${{ needs.plan-release.outputs.dry_run == 'true' }}
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean --skip=publish,homebrew_casks,scoops
+
+      - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
+          SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
+
+      - name: Assemble and end-to-end smoke-test packed npm packages
+        env:
+          EXPECTED_VERSION: ${{ needs.plan-release.outputs.version }}
+        run: |
+          node packaging/npm/generate-npm-packages.mjs --binaries-dir ./dist --require-binaries
+          SMOKE_DIR="$(mktemp -d)"
+          trap 'rm -rf "$SMOKE_DIR"' EXIT
+          PLAT_TGZ="$(cd packaging/npm/dist/linux-x64 && npm pack --pack-destination "$SMOKE_DIR" | tail -n1)"
+          CLI_TGZ="$(cd packaging/npm/dist/cli && npm pack --pack-destination "$SMOKE_DIR" | tail -n1)"
+          (
+            cd "$SMOKE_DIR"
+            npm init -y >/dev/null
+            npm install --no-audit --no-fund "./${PLAT_TGZ}" "./${CLI_TGZ}"
+            OUT="$(./node_modules/.bin/wg-skills version --json)"
+            echo "$OUT"
+            node -e 'const j = JSON.parse(process.argv[1]); if (!j.ok || !j.data?.cli) process.exit(1);' "$OUT"
+          )
+          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 win32-arm64 cli; do
+            (cd "packaging/npm/dist/$pkg" && npm pack --dry-run >/dev/null)
+          done
+          npm pack --dry-run >/dev/null
+
+      - name: Publish npm packages (platform binaries -> CLI meta -> skills catalog)
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_OIDC_ENABLED: ${{ vars.NPM_OIDC_ENABLED }}
+          VERSION: ${{ needs.plan-release.outputs.version }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN:-}" ] && [ "${NPM_OIDC_ENABLED:-}" != "true" ]; then
+            echo "Skipping npm publish: neither NPM_TOKEN secret nor NPM_OIDC_ENABLED=true variable is configured."
+            echo "- **npm**: skipped (configure \`NPM_TOKEN\` secret or enable npm Trusted Publishing with \`NPM_OIDC_ENABLED=true\`)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          publish_if_missing() {
+            DIR="$1"
+            PKG="$(node -p "JSON.parse(require('fs').readFileSync('${DIR}/package.json','utf8')).name")"
+            if npm view "${PKG}@${VERSION}" version >/dev/null 2>&1; then
+              echo "Already published: ${PKG}@${VERSION} (skipping)"
+              return 0
+            fi
+            (cd "$DIR" && npm publish --provenance --access public)
+          }
+
+          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 win32-arm64; do
+            publish_if_missing "packaging/npm/dist/${pkg}"
+          done
+          publish_if_missing "packaging/npm/dist/cli"
+          publish_if_missing "."
+          echo "- **npm**: published \`@wundergraph/skills@${VERSION}\`, \`@wundergraph/skills-cli@${VERSION}\`, and 6 platform binary packages" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish summary
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        env:
+          TAG: ${{ needs.plan-release.outputs.tag }}
+          HAS_BREW: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN != '' }}
+          HAS_SCOOP: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN != '' }}
+        run: |
+          {
+            echo "### Release ${TAG} Summary"
+            echo "- **GitHub Release**: published binaries, checksums, SPDX SBOMs, and 13 Agent Skills Discovery v0.2.0 archives"
+            if [ "${HAS_BREW}" = "true" ]; then echo "- **Homebrew**: updated cask"; else echo "- **Homebrew**: skipped (\`HOMEBREW_TAP_GITHUB_TOKEN\` not set)"; fi
+            if [ "${HAS_SCOOP}" = "true" ]; then echo "- **Scoop**: updated manifest"; else echo "- **Scoop**: skipped (\`SCOOP_BUCKET_GITHUB_TOKEN\` not set)"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

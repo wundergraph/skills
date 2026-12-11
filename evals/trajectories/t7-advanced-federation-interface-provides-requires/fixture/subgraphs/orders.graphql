@@ -1,0 +1,19 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@external", "@provides"])
+
+# BUG 3: Customer.loyaltyTier is missing @external, and Order.customer needs @provides(fields: "loyaltyTier")
+# so hot-checkout.graphql avoids an extra entity hop to the users subgraph!
+type Customer @key(fields: "id") {
+  id: ID!
+  loyaltyTier: String!
+}
+
+type Order @key(fields: "id") {
+  id: ID!
+  totalCents: Int!
+  customer: Customer!
+}
+
+type Query {
+  order(id: ID!): Order
+}

@@ -1,0 +1,47 @@
+{
+  "name": "wundergraph/wundergraph",
+  "version": "1.0.0",
+  "summary": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
+  "license": "Apache-2.0",
+  "skills": {
+    "cosmo-connect": {
+      "path": "skills/cosmo-connect/SKILL.md"
+    },
+    "cosmo-doctor": {
+      "path": "skills/cosmo-doctor/SKILL.md"
+    },
+    "cosmo-feature-flags": {
+      "path": "skills/cosmo-feature-flags/SKILL.md"
+    },
+    "cosmo-governance-and-hub": {
+      "path": "skills/cosmo-governance-and-hub/SKILL.md"
+    },
+    "cosmo-mcp-and-agent-gateway": {
+      "path": "skills/cosmo-mcp-and-agent-gateway/SKILL.md"
+    },
+    "cosmo-migrate-from-apollo": {
+      "path": "skills/cosmo-migrate-from-apollo/SKILL.md"
+    },
+    "cosmo-quickstart": {
+      "path": "skills/cosmo-quickstart/SKILL.md"
+    },
+    "cosmo-router-ops": {
+      "path": "skills/cosmo-router-ops/SKILL.md"
+    },
+    "cosmo-router-security": {
+      "path": "skills/cosmo-router-security/SKILL.md"
+    },
+    "cosmo-schema-ci": {
+      "path": "skills/cosmo-schema-ci/SKILL.md"
+    },
+    "cosmo-streams": {
+      "path": "skills/cosmo-streams/SKILL.md"
+    },
+    "graphql-client-and-context": {
+      "path": "skills/graphql-client-and-context/SKILL.md"
+    },
+    "graphql-schema-and-federation": {
+      "path": "skills/graphql-schema-and-federation/SKILL.md"
+    }
+  }
+}

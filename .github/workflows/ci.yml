@@ -1,0 +1,37 @@
+name: CI Contracts & Skill Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  contracts-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify Go formatting
+        run: |
+          UNFMT="$(gofmt -l ./cli)"
+          if [ -n "$UNFMT" ]; then
+            echo "ERROR: unformatted Go files: $UNFMT" >&2
+            exit 1
+          fi
+      - name: Build static Go CLI
+        run: CGO_ENABLED=0 go build -trimpath -o bin/wg-skills ./cli/cmd/wg-skills
+      - name: Run Go unit and black-box CLI contract tests
+        run: go test -race ./...
+      - name: Verify multi-harness manifest & SHA-256 parity
+        run: node tooling/generate-manifests.mjs --check
+      - name: Lint skills (spec, budgets, 1-hop links, CLI-command drift)
+        run: node tooling/lint-skills.mjs
+      - name: Confidentiality & zero-leak check
+        run: node tooling/check-confidentiality.mjs
+      - name: Generate and verify npm v12-safe packaging
+        run: node packaging/npm/generate-npm-packages.mjs

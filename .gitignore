@@ -1,0 +1,9 @@
+.env
+.DS_Store
+node_modules/
+/bin/
+dist/
+.skill-archives/
+packaging/npm/dist/
+evals/tmp/
+evals/results/transcripts/

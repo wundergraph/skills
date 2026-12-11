@@ -1,0 +1,7 @@
+query GetCustomerFullOrderHistoryAndShippingPreferencesForAdminDashboardPanel($customerId: ID!) {
+  customerOrders(customerId: $customerId) {
+    id
+    status
+    total
+  }
+}

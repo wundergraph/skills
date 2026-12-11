@@ -1,0 +1,5 @@
+{
+  "id": "t2-apollo-migration-parity",
+  "skills": ["cosmo-migrate-from-apollo", "cosmo-router-ops"],
+  "prompt": "We are migrating from Apollo Router (`router.yaml`) and Rover (`rover-ci.yml`) to WunderGraph Cosmo Router (`cosmo-config.yaml`, targeting Cosmo Router v0.310.0). Fix `cosmo-config.yaml` so it is a 100% valid Cosmo Router configuration that preserves exact Apollo Router subgraph HTTP error response parity (propagating subgraph HTTP error codes, passing through or wrapping errors with `omit_locations: true`, and using the exact Cosmo Router YAML keys), removes hardcoded OTel secrets in favor of an environment variable placeholder, and write `MIGRATION_PLAN.md` mapping the Rover CI commands in `rover-ci.yml` to their exact `wgc` equivalents."
+}

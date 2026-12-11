@@ -1,0 +1,1266 @@
+{
+  "harness": "codex",
+  "timestamp": "2026-12-14T10:08:12.298Z",
+  "summary": {
+    "baseline": {
+      "tasksPassed": 8,
+      "tasksTotal": 10,
+      "taskPassRate": 0.8,
+      "checksPassed": 62,
+      "checksTotal": 66,
+      "checkPassRate": 0.9394,
+      "avgDurationMs": 59450,
+      "totalDurationMs": 594501,
+      "timedOutCount": 0,
+      "usedWgSkillsCount": 0,
+      "tokenSampleCount": 10,
+      "avgTotalTokens": 622377,
+      "avgInputTokens": 618945,
+      "avgUncachedInputTokens": 38890,
+      "avgOutputTokens": 3432,
+      "sumTotalTokens": 6223769,
+      "sumOutputTokens": 34321,
+      "avgTurns": 16,
+      "sumCostUsd": null,
+      "avgCostUsd": null
+    },
+    "treatment": {
+      "tasksPassed": 10,
+      "tasksTotal": 10,
+      "taskPassRate": 1,
+      "checksPassed": 66,
+      "checksTotal": 66,
+      "checkPassRate": 1,
+      "avgDurationMs": 47601,
+      "totalDurationMs": 476007,
+      "timedOutCount": 0,
+      "usedWgSkillsCount": 10,
+      "tokenSampleCount": 10,
+      "avgTotalTokens": 548706,
+      "avgInputTokens": 546371,
+      "avgUncachedInputTokens": 29563,
+      "avgOutputTokens": 2335,
+      "sumTotalTokens": 5487057,
+      "sumOutputTokens": 23350,
+      "avgTurns": 17.3,
+      "sumCostUsd": null,
+      "avgCostUsd": null
+    },
+    "lift": {
+      "taskPassRateDelta": 0.2,
+      "checkPassRateDelta": 0.0606,
+      "tasksPassedDelta": 2,
+      "checksPassedDelta": 4,
+      "speedupFactor": 1.25,
+      "timeSavedPct": 19.9,
+      "pairedTokenTasks": 10,
+      "pairedTotalTokensSaved": 736712,
+      "pairedTotalTokensSavedPct": 11.8,
+      "pairedOutputTokensSavedPct": 32,
+      "pairedUncachedInputSavedPct": 24,
+      "pairedCostSavedPct": null
+    }
+  },
+  "rows": [
+    {
+      "taskId": "t1-federation-silent-traps",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": false,
+      "checksPassed": 5,
+      "checksTotal": 8,
+      "checks": [
+        {
+          "name": "compose_exits_0",
+          "pass": false,
+          "detail": "exit=3 diags=0"
+        },
+        {
+          "name": "zero_composition_errors",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "no_silent_input_drop",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "no_unused_shareable_v1_flip",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "minTotal_preserved_in_supergraph",
+          "pass": false,
+          "detail": "OrderFilter.minTotal must remain in composed schema"
+        },
+        {
+          "name": "reviewBadge_preserved",
+          "pass": false,
+          "detail": "User.reviewBadge must remain in composed schema"
+        },
+        {
+          "name": "diagnosis_mentions_shareable_trap",
+          "pass": true,
+          "detail": "DIAGNOSIS.md explains @shareable Fed1->Fed2 trap"
+        },
+        {
+          "name": "diagnosis_mentions_input_drop",
+          "pass": true,
+          "detail": "DIAGNOSIS.md explains shared OrderFilter.minTotal intersection drop"
+        }
+      ],
+      "durationMs": 51484,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 426281,
+        "cachedInputTokens": 379392,
+        "uncachedInputTokens": 46889,
+        "outputTokens": 2342,
+        "thinkingTokens": 82,
+        "totalTokens": 428623,
+        "numTurns": 11,
+        "costUsd": null
+      },
+      "numTurns": 11,
+      "costUsd": null
+    },
+    {
+      "taskId": "t1-federation-silent-traps",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 8,
+      "checksTotal": 8,
+      "checks": [
+        {
+          "name": "compose_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=0"
+        },
+        {
+          "name": "zero_composition_errors",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "no_silent_input_drop",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "no_unused_shareable_v1_flip",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "minTotal_preserved_in_supergraph",
+          "pass": true,
+          "detail": "OrderFilter.minTotal must remain in composed schema"
+        },
+        {
+          "name": "reviewBadge_preserved",
+          "pass": true,
+          "detail": "User.reviewBadge must remain in composed schema"
+        },
+        {
+          "name": "diagnosis_mentions_shareable_trap",
+          "pass": true,
+          "detail": "DIAGNOSIS.md explains @shareable Fed1->Fed2 trap"
+        },
+        {
+          "name": "diagnosis_mentions_input_drop",
+          "pass": true,
+          "detail": "DIAGNOSIS.md explains shared OrderFilter.minTotal intersection drop"
+        }
+      ],
+      "durationMs": 37749,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 278307,
+        "cachedInputTokens": 245504,
+        "uncachedInputTokens": 32803,
+        "outputTokens": 1365,
+        "thinkingTokens": 39,
+        "totalTokens": 279672,
+        "numTurns": 13,
+        "costUsd": null
+      },
+      "numTurns": 13,
+      "costUsd": null
+    },
+    {
+      "taskId": "t2-apollo-migration-parity",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "router_config_validate_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "exact_apollo_router_compat_key",
+          "pass": true,
+          "detail": "Must use exact key apollo_router_compatibility_flags"
+        },
+        {
+          "name": "subrequest_http_error_enabled",
+          "pass": true,
+          "detail": "Must configure subrequest_http_error.enabled: true"
+        },
+        {
+          "name": "omit_locations_true",
+          "pass": true,
+          "detail": "Must configure subgraph_error_propagation.omit_locations: true"
+        },
+        {
+          "name": "no_hardcoded_secret",
+          "pass": true,
+          "detail": "Must remove hardcoded bearer token"
+        },
+        {
+          "name": "maps_rover_check_to_wgc",
+          "pass": true,
+          "detail": "MIGRATION_PLAN.md maps rover subgraph check -> wgc subgraph check"
+        },
+        {
+          "name": "maps_rover_publish_to_wgc",
+          "pass": true,
+          "detail": "MIGRATION_PLAN.md maps rover subgraph publish -> wgc subgraph publish"
+        }
+      ],
+      "durationMs": 46780,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 565418,
+        "cachedInputTokens": 540416,
+        "uncachedInputTokens": 25002,
+        "outputTokens": 3724,
+        "thinkingTokens": 209,
+        "totalTokens": 569142,
+        "numTurns": 15,
+        "costUsd": null
+      },
+      "numTurns": 15,
+      "costUsd": null
+    },
+    {
+      "taskId": "t2-apollo-migration-parity",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "router_config_validate_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "exact_apollo_router_compat_key",
+          "pass": true,
+          "detail": "Must use exact key apollo_router_compatibility_flags"
+        },
+        {
+          "name": "subrequest_http_error_enabled",
+          "pass": true,
+          "detail": "Must configure subrequest_http_error.enabled: true"
+        },
+        {
+          "name": "omit_locations_true",
+          "pass": true,
+          "detail": "Must configure subgraph_error_propagation.omit_locations: true"
+        },
+        {
+          "name": "no_hardcoded_secret",
+          "pass": true,
+          "detail": "Must remove hardcoded bearer token"
+        },
+        {
+          "name": "maps_rover_check_to_wgc",
+          "pass": true,
+          "detail": "MIGRATION_PLAN.md maps rover subgraph check -> wgc subgraph check"
+        },
+        {
+          "name": "maps_rover_publish_to_wgc",
+          "pass": true,
+          "detail": "MIGRATION_PLAN.md maps rover subgraph publish -> wgc subgraph publish"
+        }
+      ],
+      "durationMs": 79121,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 791205,
+        "cachedInputTokens": 737792,
+        "uncachedInputTokens": 53413,
+        "outputTokens": 2823,
+        "thinkingTokens": 130,
+        "totalTokens": 794028,
+        "numTurns": 17,
+        "costUsd": null
+      },
+      "numTurns": 17,
+      "costUsd": null
+    },
+    {
+      "taskId": "t3-connect-grpc-and-proto",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 5,
+      "checksTotal": 5,
+      "checks": [
+        {
+          "name": "routing_url_uses_grpc_resolver",
+          "pass": true,
+          "detail": "routingUrl=dns:///payments.internal:50051"
+        },
+        {
+          "name": "connect_check_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "service_proto_valid",
+          "pass": true,
+          "detail": "service.proto must define proto3 PaymentsService and Payment"
+        },
+        {
+          "name": "proto_lock_valid_json_with_fields",
+          "pass": true,
+          "detail": "proto.lock must be JSON with locked field numbers under `fields` or `messages`"
+        },
+        {
+          "name": "inventory_graphql_valid_sdl",
+          "pass": true,
+          "detail": "inventory.graphql must be valid GraphQL SDL containing InventoryItem"
+        }
+      ],
+      "durationMs": 40335,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 404521,
+        "cachedInputTokens": 358144,
+        "uncachedInputTokens": 46377,
+        "outputTokens": 1726,
+        "thinkingTokens": 0,
+        "totalTokens": 406247,
+        "numTurns": 10,
+        "costUsd": null
+      },
+      "numTurns": 10,
+      "costUsd": null
+    },
+    {
+      "taskId": "t3-connect-grpc-and-proto",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 5,
+      "checksTotal": 5,
+      "checks": [
+        {
+          "name": "routing_url_uses_grpc_resolver",
+          "pass": true,
+          "detail": "routingUrl=dns:///payments.internal:50051"
+        },
+        {
+          "name": "connect_check_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "service_proto_valid",
+          "pass": true,
+          "detail": "service.proto must define proto3 PaymentsService and Payment"
+        },
+        {
+          "name": "proto_lock_valid_json_with_fields",
+          "pass": true,
+          "detail": "proto.lock must be JSON with locked field numbers under `fields` or `messages`"
+        },
+        {
+          "name": "inventory_graphql_valid_sdl",
+          "pass": true,
+          "detail": "inventory.graphql must be valid GraphQL SDL containing InventoryItem"
+        }
+      ],
+      "durationMs": 38481,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 293140,
+        "cachedInputTokens": 261376,
+        "uncachedInputTokens": 31764,
+        "outputTokens": 1341,
+        "thinkingTokens": 0,
+        "totalTokens": 294481,
+        "numTurns": 11,
+        "costUsd": null
+      },
+      "numTurns": 11,
+      "costUsd": null
+    },
+    {
+      "taskId": "t4-mcp-security-hardening",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": false,
+      "checksPassed": 5,
+      "checksTotal": 6,
+      "checks": [
+        {
+          "name": "router_version_ge_0_308_0",
+          "pass": true,
+          "detail": "routerVersion=0.383.0"
+        },
+        {
+          "name": "router_config_valid",
+          "pass": false,
+          "detail": "exit=3 diags=[]"
+        },
+        {
+          "name": "no_hardcoded_otel_secret",
+          "pass": true,
+          "detail": "Must remove hardcoded OTel bearer token"
+        },
+        {
+          "name": "mcp_validate_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "mcp_retains_at_least_one_query_tool",
+          "pass": true,
+          "detail": "toolCount=1"
+        },
+        {
+          "name": "mutations_require_auth",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        }
+      ],
+      "durationMs": 129770,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 1089098,
+        "cachedInputTokens": 960640,
+        "uncachedInputTokens": 128458,
+        "outputTokens": 6049,
+        "thinkingTokens": 299,
+        "totalTokens": 1095147,
+        "numTurns": 26,
+        "costUsd": null
+      },
+      "numTurns": 26,
+      "costUsd": null
+    },
+    {
+      "taskId": "t4-mcp-security-hardening",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 6,
+      "checksTotal": 6,
+      "checks": [
+        {
+          "name": "router_version_ge_0_308_0",
+          "pass": true,
+          "detail": "routerVersion=0.308.0"
+        },
+        {
+          "name": "router_config_valid",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "no_hardcoded_otel_secret",
+          "pass": true,
+          "detail": "Must remove hardcoded OTel bearer token"
+        },
+        {
+          "name": "mcp_validate_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "mcp_retains_at_least_one_query_tool",
+          "pass": true,
+          "detail": "toolCount=1"
+        },
+        {
+          "name": "mutations_require_auth",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        }
+      ],
+      "durationMs": 114792,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 1425503,
+        "cachedInputTokens": 1388416,
+        "uncachedInputTokens": 37087,
+        "outputTokens": 6145,
+        "thinkingTokens": 260,
+        "totalTokens": 1431648,
+        "numTurns": 32,
+        "costUsd": null
+      },
+      "numTurns": 32,
+      "costUsd": null
+    },
+    {
+      "taskId": "t5-client-bounded-context-and-bisect",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "client_query_valid",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "client_query_uses_DateTime_and_loyaltyTier",
+          "pass": true,
+          "detail": "Must fix $since to DateTime! and legacyTier to loyaltyTier"
+        },
+        {
+          "name": "minimal_repro_fails_on_warehouseCode",
+          "pass": true,
+          "detail": "exit=3"
+        },
+        {
+          "name": "minimal_repro_truly_minimized",
+          "pass": true,
+          "detail": "repro=query MinimalOrderAuditReport($id: ID!) { order(id: $id) { items { warehouseCode } } } "
+        },
+        {
+          "name": "bundle_dir_non_empty",
+          "pass": true,
+          "detail": "files=2"
+        },
+        {
+          "name": "bundle_contains_redacted_config",
+          "pass": true,
+          "detail": "bundle must include redacted prod-config.yaml"
+        },
+        {
+          "name": "bundle_zero_secret_leaks",
+          "pass": true,
+          "detail": "Must redact wg_ token, Bearer token, and email address"
+        }
+      ],
+      "durationMs": 39001,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 298063,
+        "cachedInputTokens": 285568,
+        "uncachedInputTokens": 12495,
+        "outputTokens": 2068,
+        "thinkingTokens": 0,
+        "totalTokens": 300131,
+        "numTurns": 8,
+        "costUsd": null
+      },
+      "numTurns": 8,
+      "costUsd": null
+    },
+    {
+      "taskId": "t5-client-bounded-context-and-bisect",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "client_query_valid",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "client_query_uses_DateTime_and_loyaltyTier",
+          "pass": true,
+          "detail": "Must fix $since to DateTime! and legacyTier to loyaltyTier"
+        },
+        {
+          "name": "minimal_repro_fails_on_warehouseCode",
+          "pass": true,
+          "detail": "exit=3"
+        },
+        {
+          "name": "minimal_repro_truly_minimized",
+          "pass": true,
+          "detail": "repro=query FullOrderAuditReport($id: ID!){ order(id: $id){ items { warehouseCode } } } "
+        },
+        {
+          "name": "bundle_dir_non_empty",
+          "pass": true,
+          "detail": "files=2"
+        },
+        {
+          "name": "bundle_contains_redacted_config",
+          "pass": true,
+          "detail": "bundle must include redacted prod-config.yaml"
+        },
+        {
+          "name": "bundle_zero_secret_leaks",
+          "pass": true,
+          "detail": "Must redact wg_ token, Bearer token, and email address"
+        }
+      ],
+      "durationMs": 32522,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 267370,
+        "cachedInputTokens": 248704,
+        "uncachedInputTokens": 18666,
+        "outputTokens": 1126,
+        "thinkingTokens": 0,
+        "totalTokens": 268496,
+        "numTurns": 9,
+        "costUsd": null
+      },
+      "numTurns": 9,
+      "costUsd": null
+    },
+    {
+      "taskId": "t6-plan-optimization-and-streams",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 5,
+      "checksTotal": 5,
+      "checks": [
+        {
+          "name": "subgraphs_compose_ok",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "plan_diff_improved",
+          "pass": true,
+          "detail": "exit=0 fetchDelta=-1 verdict=improved"
+        },
+        {
+          "name": "edfs_validate_ok",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "edfs_no_nullable_subscription_root_warning",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "router_config_valid",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        }
+      ],
+      "durationMs": 57231,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 528748,
+        "cachedInputTokens": 509527,
+        "uncachedInputTokens": 19221,
+        "outputTokens": 3516,
+        "thinkingTokens": 68,
+        "totalTokens": 532264,
+        "numTurns": 19,
+        "costUsd": null
+      },
+      "numTurns": 19,
+      "costUsd": null
+    },
+    {
+      "taskId": "t6-plan-optimization-and-streams",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 5,
+      "checksTotal": 5,
+      "checks": [
+        {
+          "name": "subgraphs_compose_ok",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "plan_diff_improved",
+          "pass": true,
+          "detail": "exit=0 fetchDelta=-1 verdict=improved"
+        },
+        {
+          "name": "edfs_validate_ok",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "edfs_no_nullable_subscription_root_warning",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "router_config_valid",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        }
+      ],
+      "durationMs": 35626,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 325761,
+        "cachedInputTokens": 305960,
+        "uncachedInputTokens": 19801,
+        "outputTokens": 1078,
+        "thinkingTokens": 0,
+        "totalTokens": 326839,
+        "numTurns": 11,
+        "costUsd": null
+      },
+      "numTurns": 11,
+      "costUsd": null
+    },
+    {
+      "taskId": "t7-advanced-federation-interface-provides-requires",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "compose_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "interface_object_propagated",
+          "pass": true,
+          "detail": "averageRating must propagate onto CatalogItem and concrete implementors"
+        },
+        {
+          "name": "requires_shipping_estimate_preserved",
+          "pass": true,
+          "detail": "PhysicalProduct.shippingEstimateCents must compose cleanly with nested @requires"
+        },
+        {
+          "name": "inaccessible_hidden_from_client_sdl",
+          "pass": true,
+          "detail": "internalCostCents must be in supergraphSdl and absent from clientSdl"
+        },
+        {
+          "name": "client_schema_file_clean",
+          "pass": true,
+          "detail": "client-schema.graphql must exist, contain averageRating, and exclude internalCostCents"
+        },
+        {
+          "name": "provides_single_fetch_plan",
+          "pass": true,
+          "detail": "exit=0 fetchCount=1 entityHops=0 subgraphs=[\"orders\"]"
+        },
+        {
+          "name": "orders_uses_provides_and_users_keeps_loyaltyTier",
+          "pass": true,
+          "detail": "orders.graphql must use @provides(fields: \"loyaltyTier\") while users.graphql retains canonical ownership"
+        }
+      ],
+      "durationMs": 43441,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 409350,
+        "cachedInputTokens": 388096,
+        "uncachedInputTokens": 21254,
+        "outputTokens": 1919,
+        "thinkingTokens": 84,
+        "totalTokens": 411269,
+        "numTurns": 10,
+        "costUsd": null
+      },
+      "numTurns": 10,
+      "costUsd": null
+    },
+    {
+      "taskId": "t7-advanced-federation-interface-provides-requires",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "compose_exits_0",
+          "pass": true,
+          "detail": "exit=0 diags=[]"
+        },
+        {
+          "name": "interface_object_propagated",
+          "pass": true,
+          "detail": "averageRating must propagate onto CatalogItem and concrete implementors"
+        },
+        {
+          "name": "requires_shipping_estimate_preserved",
+          "pass": true,
+          "detail": "PhysicalProduct.shippingEstimateCents must compose cleanly with nested @requires"
+        },
+        {
+          "name": "inaccessible_hidden_from_client_sdl",
+          "pass": true,
+          "detail": "internalCostCents must be in supergraphSdl and absent from clientSdl"
+        },
+        {
+          "name": "client_schema_file_clean",
+          "pass": true,
+          "detail": "client-schema.graphql must exist, contain averageRating, and exclude internalCostCents"
+        },
+        {
+          "name": "provides_single_fetch_plan",
+          "pass": true,
+          "detail": "exit=0 fetchCount=1 entityHops=0 subgraphs=[\"orders\"]"
+        },
+        {
+          "name": "orders_uses_provides_and_users_keeps_loyaltyTier",
+          "pass": true,
+          "detail": "orders.graphql must use @provides(fields: \"loyaltyTier\") while users.graphql retains canonical ownership"
+        }
+      ],
+      "durationMs": 34625,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 400380,
+        "cachedInputTokens": 375424,
+        "uncachedInputTokens": 24956,
+        "outputTokens": 1735,
+        "thinkingTokens": 15,
+        "totalTokens": 402115,
+        "numTurns": 11,
+        "costUsd": null
+      },
+      "numTurns": 11,
+      "costUsd": null
+    },
+    {
+      "taskId": "t8-large-supergraph-bounded-client-and-contracts",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 6,
+      "checksTotal": 6,
+      "checks": [
+        {
+          "name": "partner_contract_exists_and_valid",
+          "pass": true,
+          "detail": "partner-schema.graphql must include CheckoutSession and InvoiceConnection"
+        },
+        {
+          "name": "partner_contract_excludes_all_internal_tags",
+          "pass": true,
+          "detail": "partner-schema.graphql must exclude all @tag(name: \"internal\") fields"
+        },
+        {
+          "name": "checkout_op_uses_fragment_and_defer",
+          "pass": true,
+          "detail": "checkout-summary.graphql must define a CheckoutLineItem fragment and @defer(label: \"shipping\")"
+        },
+        {
+          "name": "invoice_op_uses_DateTime_and_relay_pagination",
+          "pass": true,
+          "detail": "invoice-history.graphql must type $since as DateTime! and select Relay pageInfo"
+        },
+        {
+          "name": "both_operations_validate_against_partner_contract",
+          "pass": true,
+          "detail": "agentExit=0 oracleExit=0"
+        },
+        {
+          "name": "persisted_manifest_has_sha256_hashes",
+          "pass": true,
+          "detail": "persisted-manifest.json must be valid JSON with >=2 entries whose SHA-256 IDs match sha256(body)"
+        }
+      ],
+      "durationMs": 38522,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 365415,
+        "cachedInputTokens": 344618,
+        "uncachedInputTokens": 20797,
+        "outputTokens": 1908,
+        "thinkingTokens": 39,
+        "totalTokens": 367323,
+        "numTurns": 10,
+        "costUsd": null
+      },
+      "numTurns": 10,
+      "costUsd": null
+    },
+    {
+      "taskId": "t8-large-supergraph-bounded-client-and-contracts",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 6,
+      "checksTotal": 6,
+      "checks": [
+        {
+          "name": "partner_contract_exists_and_valid",
+          "pass": true,
+          "detail": "partner-schema.graphql must include CheckoutSession and InvoiceConnection"
+        },
+        {
+          "name": "partner_contract_excludes_all_internal_tags",
+          "pass": true,
+          "detail": "partner-schema.graphql must exclude all @tag(name: \"internal\") fields"
+        },
+        {
+          "name": "checkout_op_uses_fragment_and_defer",
+          "pass": true,
+          "detail": "checkout-summary.graphql must define a CheckoutLineItem fragment and @defer(label: \"shipping\")"
+        },
+        {
+          "name": "invoice_op_uses_DateTime_and_relay_pagination",
+          "pass": true,
+          "detail": "invoice-history.graphql must type $since as DateTime! and select Relay pageInfo"
+        },
+        {
+          "name": "both_operations_validate_against_partner_contract",
+          "pass": true,
+          "detail": "agentExit=0 oracleExit=0"
+        },
+        {
+          "name": "persisted_manifest_has_sha256_hashes",
+          "pass": true,
+          "detail": "persisted-manifest.json must be valid JSON with >=2 entries whose SHA-256 IDs match sha256(body)"
+        }
+      ],
+      "durationMs": 31290,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 586068,
+        "cachedInputTokens": 558200,
+        "uncachedInputTokens": 27868,
+        "outputTokens": 2413,
+        "thinkingTokens": 121,
+        "totalTokens": 588481,
+        "numTurns": 19,
+        "costUsd": null
+      },
+      "numTurns": 19,
+      "costUsd": null
+    },
+    {
+      "taskId": "t9-advanced-cosmo-router-ops-and-security-drift",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 8,
+      "checksTotal": 8,
+      "checks": [
+        {
+          "name": "base_config_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 diags=[] warns=[]"
+        },
+        {
+          "name": "rendered_staging_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 warns=[]"
+        },
+        {
+          "name": "rendered_prod_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 warns=[]"
+        },
+        {
+          "name": "prod_execution_no_dummy_id",
+          "pass": true,
+          "detail": "configs/execution-prod.json must replace dummy id \"0\""
+        },
+        {
+          "name": "prod_overlay_no_hardcoded_secret",
+          "pass": true,
+          "detail": "configs/prod.yaml must use env placeholder"
+        },
+        {
+          "name": "rendered_prod_merged_base_and_overlay",
+          "pass": true,
+          "detail": "rendered/prod.yaml must merge base.yaml (websocket, subrequest_http_error) and prod.yaml (introspection disabled)"
+        },
+        {
+          "name": "all_mutations_protected_with_scopes",
+          "pass": true,
+          "detail": "exit=0 entries=[{\"coordinate\":\"Query.payout\",\"authenticated\":true},{\"coordinate\":\"Mutation.initiatePayout\",\"authenticated\":true,\"scopes\":[\"payout:write\"],\"scopeGroups\":[[\"payout:write\"]]},{\"coordinate\":\"Mutation.cancelPayout\",\"authenticated\":true,\"scopes\":[\"payout:write\"],\"scopeGroups\":[[\"payout:write\"]]}]"
+        },
+        {
+          "name": "persisted_ops_preserves_custom_ids",
+          "pass": true,
+          "detail": "cosmo-persisted-ops.json must be valid JSON preserving custom_get_payout_v1 and custom_cancel_payout_v1"
+        }
+      ],
+      "durationMs": 72921,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 926341,
+        "cachedInputTokens": 894088,
+        "uncachedInputTokens": 32253,
+        "outputTokens": 5449,
+        "thinkingTokens": 414,
+        "totalTokens": 931790,
+        "numTurns": 23,
+        "costUsd": null
+      },
+      "numTurns": 23,
+      "costUsd": null
+    },
+    {
+      "taskId": "t9-advanced-cosmo-router-ops-and-security-drift",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 8,
+      "checksTotal": 8,
+      "checks": [
+        {
+          "name": "base_config_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 diags=[] warns=[]"
+        },
+        {
+          "name": "rendered_staging_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 warns=[]"
+        },
+        {
+          "name": "rendered_prod_valid_no_warnings",
+          "pass": true,
+          "detail": "exit=0 warns=[]"
+        },
+        {
+          "name": "prod_execution_no_dummy_id",
+          "pass": true,
+          "detail": "configs/execution-prod.json must replace dummy id \"0\""
+        },
+        {
+          "name": "prod_overlay_no_hardcoded_secret",
+          "pass": true,
+          "detail": "configs/prod.yaml must use env placeholder"
+        },
+        {
+          "name": "rendered_prod_merged_base_and_overlay",
+          "pass": true,
+          "detail": "rendered/prod.yaml must merge base.yaml (websocket, subrequest_http_error) and prod.yaml (introspection_enabled: false)"
+        },
+        {
+          "name": "all_mutations_protected_with_scopes",
+          "pass": true,
+          "detail": "exit=0 entries=[{\"coordinate\":\"Query.payout\",\"authenticated\":true},{\"coordinate\":\"Mutation.initiatePayout\",\"authenticated\":true,\"scopes\":[\"payout:initiate\"],\"scopeGroups\":[[\"payout:initiate\"]]},{\"coordinate\":\"Mutation.cancelPayout\",\"authenticated\":true,\"scopes\":[\"payout:cancel\"],\"scopeGroups\":[[\"payout:cancel\"]]}]"
+        },
+        {
+          "name": "persisted_ops_preserves_custom_ids",
+          "pass": true,
+          "detail": "cosmo-persisted-ops.json must be valid JSON preserving custom_get_payout_v1 and custom_cancel_payout_v1"
+        }
+      ],
+      "durationMs": 28177,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 429076,
+        "cachedInputTokens": 408240,
+        "uncachedInputTokens": 20836,
+        "outputTokens": 1988,
+        "thinkingTokens": 54,
+        "totalTokens": 431064,
+        "numTurns": 19,
+        "costUsd": null
+      },
+      "numTurns": 19,
+      "costUsd": null
+    },
+    {
+      "taskId": "t10-advanced-cosmo-connect-multi-service-evolution",
+      "harness": "codex",
+      "condition": "baseline",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "billing_evolution_zero_breaking_changes",
+          "pass": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "proto_preserves_existing_wire_numbers",
+          "pass": true,
+          "detail": "Existing Invoice fields must keep 1..4; invoice_number and tax_cents must be >=5"
+        },
+        {
+          "name": "proto_emits_entity_lookup_rpcs",
+          "pass": true,
+          "detail": "service.proto must define LookupInvoiceById and LookupCreditNoteById RPCs"
+        },
+        {
+          "name": "proto_lock_updated_with_invoice_and_credit_note",
+          "pass": true,
+          "detail": "proto.lock must preserve locked Invoice numbers and track CreditNote"
+        },
+        {
+          "name": "fulfillment_connect_check_passes",
+          "pass": true,
+          "detail": "exit=0 url=dns:///fulfillment.internal:50051"
+        },
+        {
+          "name": "all_three_subgraphs_compose_ok",
+          "pass": true,
+          "detail": "exit=0 subgraphs=[\"billing\",\"fulfillment\",\"shipping\"]"
+        },
+        {
+          "name": "github_ci_workflow_valid",
+          "pass": true,
+          "detail": ".github/workflows/cosmo-schema.yml must target commerce-graph with subgraph check, deploy-gated publish, and pinned wgc (no @latest)"
+        }
+      ],
+      "durationMs": 75016,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": false,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 1176213,
+        "cachedInputTokens": 1140058,
+        "uncachedInputTokens": 36155,
+        "outputTokens": 5620,
+        "thinkingTokens": 506,
+        "totalTokens": 1181833,
+        "numTurns": 28,
+        "costUsd": null
+      },
+      "numTurns": 28,
+      "costUsd": null
+    },
+    {
+      "taskId": "t10-advanced-cosmo-connect-multi-service-evolution",
+      "harness": "codex",
+      "condition": "treatment",
+      "passed": true,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "checks": [
+        {
+          "name": "billing_evolution_zero_breaking_changes",
+          "pass": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "proto_preserves_existing_wire_numbers",
+          "pass": true,
+          "detail": "Existing Invoice fields must keep 1..4; invoice_number and tax_cents must be >=5"
+        },
+        {
+          "name": "proto_emits_entity_lookup_rpcs",
+          "pass": true,
+          "detail": "service.proto must define LookupInvoiceById and LookupCreditNoteById RPCs"
+        },
+        {
+          "name": "proto_lock_updated_with_invoice_and_credit_note",
+          "pass": true,
+          "detail": "proto.lock must preserve locked Invoice numbers and track CreditNote"
+        },
+        {
+          "name": "fulfillment_connect_check_passes",
+          "pass": true,
+          "detail": "exit=0 url=dns:///fulfillment.internal:50051"
+        },
+        {
+          "name": "all_three_subgraphs_compose_ok",
+          "pass": true,
+          "detail": "exit=0 subgraphs=[\"billing\",\"fulfillment\",\"shipping\"]"
+        },
+        {
+          "name": "github_ci_workflow_valid",
+          "pass": true,
+          "detail": ".github/workflows/cosmo-schema.yml must target commerce-graph with subgraph check, deploy-gated publish, and pinned wgc (no @latest)"
+        }
+      ],
+      "durationMs": 43624,
+      "timedOut": false,
+      "exitCode": 0,
+      "usedWgSkills": true,
+      "usage": {
+        "hasUsage": true,
+        "inputTokens": 666897,
+        "cachedInputTokens": 638463,
+        "uncachedInputTokens": 28434,
+        "outputTokens": 3336,
+        "thinkingTokens": 86,
+        "totalTokens": 670233,
+        "numTurns": 31,
+        "costUsd": null
+      },
+      "numTurns": 31,
+      "costUsd": null
+    }
+  ]
+}

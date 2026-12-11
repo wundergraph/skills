@@ -1,0 +1,15 @@
+# Draft Cosmo Router config (contains migration bugs — fix it!)
+version: "1"
+listen_addr: "0.0.0.0:3002"
+apollo_compatibility_flags:
+  subrequest_http_error: true
+subgraph_error_propagation:
+  enabled: true
+  mode: "passthrough"
+telemetry:
+  tracing:
+    enabled: true
+    exporters:
+      - endpoint: "https://otel.internal:4317"
+        headers:
+          Authorization: "Bearer hardcoded-secret-token-12345"

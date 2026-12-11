@@ -1,0 +1,17 @@
+directive @authenticated on FIELD_DEFINITION | OBJECT
+directive @requiresScopes(scopes: [[String!]!]!) on FIELD_DEFINITION | OBJECT
+
+type Payout {
+  id: ID!
+  amountCents: Int!
+  status: String!
+}
+
+type Query {
+  payout(id: ID!): Payout @authenticated
+}
+
+type Mutation {
+  initiatePayout(accountId: ID!, amountCents: Int!): Payout!
+  cancelPayout(id: ID!): Boolean!
+}

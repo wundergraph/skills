@@ -1,0 +1,18 @@
+#!/bin/sh
+# Self-loop-safe launcher for wg-skills (skips its own directory on PATH before falling back to pinned npx).
+set -eu
+SELF_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+OLD_IFS="$IFS"
+IFS=:
+for DIR in $PATH; do
+  [ -n "$DIR" ] || continue
+  CANON_DIR="$(CDPATH= cd -- "$DIR" 2>/dev/null && pwd -P || true)"
+  [ "$CANON_DIR" = "$SELF_DIR" ] && continue
+  if [ -x "$DIR/wg-skills" ]; then
+    IFS="$OLD_IFS"
+    exec "$DIR/wg-skills" "$@"
+  fi
+done
+IFS="$OLD_IFS"
+export npm_config_cache="${npm_config_cache:-${TMPDIR:-/tmp}/wg-npm-cache}"
+exec npx -y "@wundergraph/skills-cli@1.0.0" "$@"

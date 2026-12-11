@@ -1,0 +1,18 @@
+# Federation v1 subgraph where someone accidentally added an unused @shareable directive declaration
+directive @shareable on FIELD_DEFINITION | OBJECT
+
+input OrderFilter {
+  status: String
+  minTotal: Float
+}
+
+type Order @key(fields: "id") {
+  id: ID!
+  status: String!
+  total: Float!
+  buyerId: ID!
+}
+
+type Query {
+  orders(filter: OrderFilter): [Order!]!
+}

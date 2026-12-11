@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "description": "Suite-wide skill trigger and collision evaluation set across all 13 WunderGraph skills plus sibling-collision and hard-negative controls.",
+  "cases": [
+    {
+      "id": "trig-01-fed-compose",
+      "expected": "graphql-schema-and-federation",
+      "category": "positive",
+      "prompt": "Our supergraph composition started failing after a team added a directive @shareable declaration to an older Federation v1 subgraph. Help diagnose and fix the subgraph SDL."
+    },
+    {
+      "id": "trig-02-fed-plan",
+      "expected": "graphql-schema-and-federation",
+      "category": "positive",
+      "prompt": "We are splitting our GraphQL monolith into products and inventory subgraphs and want to design @key entities and diff query plans before and after migrating a field with @override."
+    },
+    {
+      "id": "trig-03-client-slice",
+      "expected": "graphql-client-and-context",
+      "category": "positive",
+      "prompt": "I need to write a new React Apollo Client query for the checkout page against our 180-subgraph supergraph without dumping the whole schema, and configure GraphQL Codegen for our custom DateTime scalar."
+    },
+    {
+      "id": "trig-04-client-overfetch",
+      "expected": "graphql-client-and-context",
+      "category": "positive",
+      "prompt": "Our frontend checkout view is making 4 waterfall GraphQL requests and overfetching nested fields. Help consolidate them into a single typed query with fragments and @defer."
+    },
+    {
+      "id": "trig-05-quickstart-local",
+      "expected": "cosmo-quickstart",
+      "category": "positive",
+      "prompt": "I am brand new to WunderGraph Cosmo and want to stand up a local Cosmo Router + Studio environment with two sample subgraphs and organize staging vs production namespaces."
+    },
+    {
+      "id": "trig-06-quickstart-deploy",
+      "expected": "cosmo-quickstart",
+      "category": "positive",
+      "prompt": "Should we deploy Cosmo on Cloud, self-hosted Kubernetes, or Hybrid Air-Gapped CDN? Help us choose a deployment topology and bootstrap our first federated graph."
+    },
+    {
+      "id": "trig-07-apollo-migrate",
+      "expected": "cosmo-migrate-from-apollo",
+      "category": "positive",
+      "prompt": "We are migrating off Apollo GraphOS and Apollo Router to WunderGraph Cosmo. Translate our router.yaml, Rhai scripts, and Rover CI pipelines to Cosmo with exact error response parity."
+    },
+    {
+      "id": "trig-08-apollo-apq",
+      "expected": "cosmo-migrate-from-apollo",
+      "category": "positive",
+      "prompt": "Convert our Apollo persisted-query-manifest.json into Cosmo persisted operations format and map our existing rover subgraph publish scripts to wgc commands."
+    },
+    {
+      "id": "trig-09-ci-pipeline",
+      "expected": "cosmo-schema-ci",
+      "category": "positive",
+      "prompt": "Set up a GitHub Actions PR workflow that runs wgc subgraph check against production traffic, blocks breaking changes, and publishes subgraphs safely on merge to main."
+    },
+    {
+      "id": "trig-10-ci-delete",
+      "expected": "cosmo-schema-ci",
+      "category": "positive",
+      "prompt": "Our CI check flagged a breaking change when removing a field from the billing subgraph. Help configure traffic-based check overrides and a safe staged deploy workflow in GitLab CI."
+    },
+    {
+      "id": "trig-11-connect-grpc",
+      "expected": "cosmo-connect",
+      "category": "positive",
+      "prompt": "We want to expose an existing gRPC payment microservice as a Cosmo Connect subgraph, generate the protobuf file with proto.lock, and configure the dns:/// routing URL."
+    },
+    {
+      "id": "trig-12-connect-openapi",
+      "expected": "cosmo-connect",
+      "category": "positive",
+      "prompt": "Convert our legacy REST OpenAPI 3.0 spec into a GraphQL subgraph SDL using Cosmo Connect and decide whether to run it as a sidecar or standalone service."
+    },
+    {
+      "id": "trig-13-doctor-bisect",
+      "expected": "cosmo-doctor",
+      "category": "positive",
+      "prompt": "A huge 400-line production GraphQL query suddenly returns a validation error on the router. Bisect it down to a minimal reproduction and package a redacted support bundle."
+    },
+    {
+      "id": "trig-14-doctor-wgc",
+      "expected": "cosmo-doctor",
+      "category": "positive",
+      "prompt": "wgc subgraph publish is failing with an opaque exit code in our terminal and we need to triage the error code and inspect what went wrong without leaking secrets."
+    },
+    {
+      "id": "trig-15-gov-contracts",
+      "expected": "cosmo-governance-and-hub",
+      "category": "positive",
+      "prompt": "We want to expose a filtered public partner API using @tag schema contracts, enforce Relay cursor pagination lint rules, and manage consumer-driven schema proposals in WunderGraph Hub."
+    },
+    {
+      "id": "trig-16-gov-prune",
+      "expected": "cosmo-governance-and-hub",
+      "category": "positive",
+      "prompt": "Help sync our WunderGraph Hub workspace with Git, enforce deprecation reason lint rules across teams, and safely prune deprecated fields that have zero usage."
+    },
+    {
+      "id": "trig-17-mcp-gateway",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "category": "positive",
+      "prompt": "Expose a curated set of read-only GraphQL operations as MCP tools on the Cosmo Router for Claude and ChatGPT, validate the 64-char tool name limit, and enable MCP OAuth."
+    },
+    {
+      "id": "trig-18-mcp-mutations",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "category": "positive",
+      "prompt": "We are setting up an AI agent gateway on Cosmo Router and want to expose GraphQL mutations as MCP tools only behind explicit authorization scopes."
+    },
+    {
+      "id": "trig-19-sec-headers",
+      "expected": "cosmo-router-security",
+      "category": "positive",
+      "prompt": "Harden our Cosmo Router config: replace wildcard header propagation with an explicit allowlist, drop spoofable internal headers, configure JWKS JWT claim validation, and enforce @requiresScopes."
+    },
+    {
+      "id": "trig-20-sec-persisted",
+      "expected": "cosmo-router-security",
+      "category": "positive",
+      "prompt": "Lock down our public Cosmo Router endpoint with Safelist-only persisted operations, query depth and complexity demand control limits, and CORS hardening."
+    },
+    {
+      "id": "trig-21-ops-otel",
+      "expected": "cosmo-router-ops",
+      "category": "positive",
+      "prompt": "Configure OpenTelemetry tracing, Prometheus metrics, and Redis response caching on our Cosmo Router Kubernetes deployment, and tune pod memory/timeout settings."
+    },
+    {
+      "id": "trig-22-ops-modules",
+      "expected": "cosmo-router-ops",
+      "category": "positive",
+      "prompt": "We need to upgrade Cosmo Router across minor versions, validate our router config YAML against the target version, and write a custom Go router module middleware."
+    },
+    {
+      "id": "trig-23-ff-canary",
+      "expected": "cosmo-feature-flags",
+      "category": "positive",
+      "prompt": "Roll out a v2 pricing subgraph behind a Cosmo feature flag routed via the X-Feature-Flag header for canary testing, then plan the post-rollout cleanup."
+    },
+    {
+      "id": "trig-24-ff-feature-subgraph",
+      "expected": "cosmo-feature-flags",
+      "category": "positive",
+      "prompt": "How do we create a feature subgraph in Cosmo that overrides a single base subgraph for beta testers without duplicating the entire federated graph?"
+    },
+    {
+      "id": "trig-25-streams-kafka",
+      "expected": "cosmo-streams",
+      "category": "positive",
+      "prompt": "Build an Event-Driven Federated Subscription (EDFS) backed by Kafka using @edfs__kafkaSubscribe and cross-check our router events.providers configuration."
+    },
+    {
+      "id": "trig-26-streams-nats",
+      "expected": "cosmo-streams",
+      "category": "positive",
+      "prompt": "Our NATS-backed GraphQL subscription crashes when an entity ID in the event payload no longer exists in the subgraph. Help redesign the subscription with a nullable wrapper and verify WebSocket/SSE settings."
+    },
+    {
+      "id": "col-01-fed-vs-client",
+      "expected": "graphql-client-and-context",
+      "category": "collision",
+      "prompt": "I am a frontend engineer writing a GraphQL query for user orders in TypeScript. Which fields exist on Order and how do I validate my operation before running codegen?"
+    },
+    {
+      "id": "col-02-ci-vs-gov",
+      "expected": "cosmo-schema-ci",
+      "category": "collision",
+      "prompt": "Add a PR check job to our CI pipeline that validates subgraph schema changes before merge and posts the composition diff."
+    },
+    {
+      "id": "col-03-sec-vs-mcp",
+      "expected": "cosmo-mcp-and-agent-gateway",
+      "category": "collision",
+      "prompt": "Our MCP OAuth config on Cosmo Router is failing to boot and one of our MCP operation filenames is rejected as too long. Help fix our MCP gateway setup."
+    },
+    {
+      "id": "col-04-sec-vs-ops",
+      "expected": "cosmo-router-security",
+      "category": "collision",
+      "prompt": "Our router config currently forwards all client headers with matching: '.*' and lets unauthenticated callers invoke admin mutations. Audit and lock down the auth and header rules."
+    },
+    {
+      "id": "col-05-connect-vs-streams",
+      "expected": "cosmo-connect",
+      "category": "collision",
+      "prompt": "Our gRPC Connect subgraph has a Subscription field and an http:// routing URL and won't load. Fix the Connect subgraph and regenerate its proto contract."
+    },
+    {
+      "id": "col-06-doctor-vs-ops",
+      "expected": "cosmo-doctor",
+      "category": "collision",
+      "prompt": "We have an unexplained production error on our Cosmo stack and need to redact tokens from our router config and generate a diagnostic support bundle plus bisect the failing GraphQL query."
+    },
+    {
+      "id": "col-07-apollo-vs-quickstart",
+      "expected": "cosmo-migrate-from-apollo",
+      "category": "collision",
+      "prompt": "We already run Apollo Federation in production with Rover and Apollo Router and want a zero-downtime migration path to WunderGraph Cosmo."
+    },
+    {
+      "id": "neg-01-postgres",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Write a PostgreSQL SQL migration to add a composite B-tree index on orders(customer_id, created_at DESC) without locking writes."
+    },
+    {
+      "id": "neg-02-css",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Fix a CSS Flexbox layout bug where the sticky sidebar overlaps the footer on narrow viewports in Tailwind CSS."
+    },
+    {
+      "id": "neg-03-terraform",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Create a Terraform module for an AWS VPC with two public subnets, two private subnets, and a NAT gateway."
+    },
+    {
+      "id": "neg-04-rest-express",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Add cursor-based pagination to our plain Express.js REST endpoint GET /api/v1/invoices backed by Prisma."
+    },
+    {
+      "id": "neg-05-go-concurrency",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Debug a goroutine leak in a Go worker pool that reads jobs from a buffered channel and writes results to S3."
+    },
+    {
+      "id": "neg-06-python-pandas",
+      "expected": "none",
+      "category": "negative",
+      "prompt": "Write a Python script using pandas to deduplicate a CSV of daily sales totals and compute a 7-day rolling average."
+    }
+  ]
+}

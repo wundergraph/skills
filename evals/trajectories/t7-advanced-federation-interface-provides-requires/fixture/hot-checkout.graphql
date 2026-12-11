@@ -1,0 +1,10 @@
+query HotOrderSummary($id: ID!) {
+  order(id: $id) {
+    id
+    totalCents
+    customer {
+      id
+      loyaltyTier
+    }
+  }
+}

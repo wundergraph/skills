@@ -1,0 +1,26 @@
+query FullOrderAuditReport($id: ID!) {
+  order(id: $id) {
+    id
+    status
+    totalCents
+    placedAt
+    customer {
+      id
+      fullName
+      loyaltyTier
+      createdAt
+      shippingAddress {
+        line1
+        city
+        postalCode
+        country
+      }
+    }
+    items {
+      sku
+      quantity
+      unitPriceCents
+      warehouseCode
+    }
+  }
+}

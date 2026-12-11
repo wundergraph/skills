@@ -1,0 +1,13 @@
+name: Apollo Subgraph CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rover subgraph check prod-graph@current --name orders --schema ./orders.graphql
+      - if: github.ref == 'refs/heads/main'
+        run: rover subgraph publish prod-graph@current --name orders --schema ./orders.graphql --routing-url https://orders.internal/graphql

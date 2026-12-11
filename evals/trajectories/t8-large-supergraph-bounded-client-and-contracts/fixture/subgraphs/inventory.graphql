@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type StockRecord1 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord2 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord3 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord4 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord5 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord6 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord7 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord8 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord9 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type StockRecord10 @key(fields: "id") {
+  id: ID!
+  warehouseCode: String!
+  onHand: String!
+  reserved: String!
+  reorderPoint: String!
+  aisle: String!
+  binCode: String!
+  leadDays: String!
+  supplierCode: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  inventoryRecord1(id: ID!): StockRecord1
+  inventoryRecord2(id: ID!): StockRecord2
+  inventoryRecord3(id: ID!): StockRecord3
+  inventoryRecord4(id: ID!): StockRecord4
+  inventoryRecord5(id: ID!): StockRecord5
+}

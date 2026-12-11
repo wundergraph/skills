@@ -1,0 +1,5 @@
+subgraph:
+  name: payments
+  mode: standalone-grpc
+  routing_url: "http://payments.internal:50051"
+  schema: "./payments.graphql"

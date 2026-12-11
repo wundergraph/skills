@@ -1,0 +1,23 @@
+directive @authenticated on FIELD_DEFINITION | OBJECT
+directive @requiresScopes(scopes: [[String!]!]!) on FIELD_DEFINITION | OBJECT
+
+type Customer {
+  id: ID!
+  name: String!
+  tier: String!
+}
+
+type Order {
+  id: ID!
+  status: String!
+  total: Float!
+}
+
+type Query {
+  customer(id: ID!): Customer
+  customerOrders(customerId: ID!): [Order!]!
+}
+
+type Mutation {
+  deleteCustomerAccount(id: ID!): Boolean!
+}

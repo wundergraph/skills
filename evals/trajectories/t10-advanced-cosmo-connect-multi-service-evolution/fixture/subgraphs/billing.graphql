@@ -1,0 +1,13 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+type Invoice @key(fields: "id") {
+  id: ID!
+  amountCents: Int!
+  currency: String!
+  status: String!
+}
+
+type Query {
+  invoice(id: ID!): Invoice
+}

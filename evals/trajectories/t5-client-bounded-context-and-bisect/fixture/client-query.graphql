@@ -1,0 +1,12 @@
+query RecentOrders($since: String!, $status: OrderStatus) {
+  ordersSince(since: $since, status: $status) {
+    id
+    status
+    totalCents
+    customer {
+      id
+      fullName
+      legacyTier
+    }
+  }
+}

@@ -1,0 +1,51 @@
+openapi: "3.0.3"
+info:
+  title: Shipping Rate Service
+  version: "1.0.0"
+paths:
+  /rates/{id}:
+    get:
+      operationId: getShippingRate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRate"
+  /labels:
+    post:
+      operationId: createShippingLabel
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingLabel"
+components:
+  schemas:
+    ShippingRate:
+      type: object
+      required: [id, carrier, amountCents]
+      properties:
+        id:
+          type: string
+        carrier:
+          type: string
+        amountCents:
+          type: integer
+    ShippingLabel:
+      type: object
+      required: [id, trackingCode]
+      properties:
+        id:
+          type: string
+        trackingCode:
+          type: string

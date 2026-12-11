@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type MetricRecord1 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord2 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord3 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord4 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord5 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord6 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord7 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord8 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord9 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type MetricRecord10 @key(fields: "id") {
+  id: ID!
+  metricKey: String!
+  bucket: String!
+  sampleCount: String!
+  p50Ms: String!
+  p95Ms: String!
+  p99Ms: String!
+  region: String!
+  sourceService: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  analyticsRecord1(id: ID!): MetricRecord1
+  analyticsRecord2(id: ID!): MetricRecord2
+  analyticsRecord3(id: ID!): MetricRecord3
+  analyticsRecord4(id: ID!): MetricRecord4
+  analyticsRecord5(id: ID!): MetricRecord5
+}

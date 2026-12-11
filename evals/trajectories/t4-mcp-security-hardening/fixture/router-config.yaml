@@ -1,0 +1,20 @@
+version: "1"
+listen_addr: "0.0.0.0:3002"
+headers:
+  all:
+    request:
+      - op: propagate
+        matching: ".*"
+      - op: propagate
+        named: "x-internal-admin"
+mcp:
+  enabled: true
+  oauth:
+    enabled: true
+telemetry:
+  tracing:
+    enabled: true
+    exporters:
+      - endpoint: "https://otel.internal:4317"
+        headers:
+          Authorization: "Bearer super-secret-otel-token-999"

@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type CatalogRecord1 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord2 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord3 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord4 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord5 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord6 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord7 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord8 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord9 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type CatalogRecord10 @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  category: String!
+  brand: String!
+  weightGrams: String!
+  active: String!
+  currency: String!
+  priceCents: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  catalogRecord1(id: ID!): CatalogRecord1
+  catalogRecord2(id: ID!): CatalogRecord2
+  catalogRecord3(id: ID!): CatalogRecord3
+  catalogRecord4(id: ID!): CatalogRecord4
+  catalogRecord5(id: ID!): CatalogRecord5
+}

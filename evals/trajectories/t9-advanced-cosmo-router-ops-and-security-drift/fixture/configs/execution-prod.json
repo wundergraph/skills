@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "subgraphs": [
+    { "id": "0", "name": "orders", "routing_url": "https://orders.prod.internal/graphql" }
+  ]
+}

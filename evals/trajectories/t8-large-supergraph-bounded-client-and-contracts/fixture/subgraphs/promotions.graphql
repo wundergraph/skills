@@ -1,0 +1,140 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+type PromoRecord1 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord2 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord3 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord4 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord5 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord6 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord7 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord8 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord9 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type PromoRecord10 @key(fields: "id") {
+  id: ID!
+  campaignCode: String!
+  discountBps: String!
+  minSubtotalCents: String!
+  maxRedemptions: String!
+  channel: String!
+  stackable: String!
+  currency: String!
+  active: String!
+  internalAuditNote: String! @tag(name: "internal")
+}
+
+type Query {
+  promotionsRecord1(id: ID!): PromoRecord1
+  promotionsRecord2(id: ID!): PromoRecord2
+  promotionsRecord3(id: ID!): PromoRecord3
+  promotionsRecord4(id: ID!): PromoRecord4
+  promotionsRecord5(id: ID!): PromoRecord5
+}

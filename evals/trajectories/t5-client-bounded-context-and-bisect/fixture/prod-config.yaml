@@ -1,0 +1,12 @@
+version: "1"
+listen_addr: "0.0.0.0:3002"
+graph:
+  token: "wg_live_9876543210abcdef"
+telemetry:
+  tracing:
+    enabled: true
+    exporters:
+      - endpoint: "https://otel.internal:4317"
+        headers:
+          Authorization: "Bearer prod-secret-bearer-token-xyz"
+          X-Contact: "oncall-alerts@example-corp.internal"

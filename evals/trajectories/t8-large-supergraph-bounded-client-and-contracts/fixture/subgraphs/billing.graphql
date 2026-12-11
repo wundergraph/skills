@@ -1,0 +1,40 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@tag"])
+
+scalar DateTime
+scalar Money
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+}
+
+type Invoice @key(fields: "id") {
+  id: ID!
+  invoiceNumber: String!
+  status: InvoiceStatus!
+  amountDue: Money!
+  issuedAt: DateTime!
+  internalLedgerRef: String! @tag(name: "internal")
+}
+
+type InvoiceEdge {
+  cursor: String!
+  node: Invoice!
+}
+
+type InvoicePageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type InvoiceConnection {
+  edges: [InvoiceEdge!]!
+  pageInfo: InvoicePageInfo!
+}
+
+type Query {
+  invoices(customerId: ID!, since: DateTime!, first: Int = 20, after: String): InvoiceConnection!
+}

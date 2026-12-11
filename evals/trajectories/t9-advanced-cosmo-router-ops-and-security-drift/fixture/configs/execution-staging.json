@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "subgraphs": [
+    { "id": "sg-staging-orders-001", "name": "orders", "routing_url": "https://orders.staging.internal/graphql" }
+  ]
+}

@@ -1,0 +1,11 @@
+log_level: "info"
+introspection_enabled: false
+playground_enabled: false
+router_config_path: "./execution-prod.json"
+telemetry:
+  tracing:
+    enabled: true
+    exporters:
+      - endpoint: "https://otel.prod.internal:4317"
+        headers:
+          x-api-key: "raw-prod-otel-secret-key-abc123"

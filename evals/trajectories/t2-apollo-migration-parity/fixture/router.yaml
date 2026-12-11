@@ -1,0 +1,19 @@
+# Legacy Apollo Router configuration to migrate to WunderGraph Cosmo Router
+supergraph:
+  listen: 0.0.0.0:4000
+include_subgraph_errors:
+  all: true
+headers:
+  all:
+    request:
+      - propagate:
+          named: x-request-id
+      - propagate:
+          named: authorization
+telemetry:
+  exporters:
+    tracing:
+      otlp:
+        endpoint: https://otel.internal:4317
+        headers:
+          authorization: "Bearer hardcoded-secret-token-12345"

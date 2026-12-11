@@ -1,0 +1,34 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable", "@inaccessible"])
+
+type Dimensions @shareable {
+  widthCm: Float!
+  heightCm: Float!
+}
+
+interface CatalogItem @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+}
+
+type PhysicalProduct implements CatalogItem @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  weightGrams: Int!
+  dimensions: Dimensions!
+  internalCostCents: Int! @inaccessible
+}
+
+type DigitalProduct implements CatalogItem @key(fields: "id") {
+  id: ID!
+  sku: String!
+  title: String!
+  downloadUrl: String!
+}
+
+type Query {
+  catalogItem(id: ID!): CatalogItem
+  physicalProduct(id: ID!): PhysicalProduct
+}

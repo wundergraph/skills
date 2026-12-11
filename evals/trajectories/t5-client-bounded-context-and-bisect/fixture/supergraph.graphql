@@ -1,0 +1,45 @@
+scalar DateTime
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+type Address {
+  line1: String!
+  city: String!
+  postalCode: String!
+  country: String!
+}
+
+type Customer {
+  id: ID!
+  fullName: String!
+  loyaltyTier: String!
+  createdAt: DateTime!
+  shippingAddress: Address
+}
+
+type LineItem {
+  sku: String!
+  quantity: Int!
+  unitPriceCents: Int!
+  warehouseZone: String!
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+  totalCents: Int!
+  placedAt: DateTime!
+  customer: Customer!
+  items: [LineItem!]!
+}
+
+type Query {
+  ordersSince(since: DateTime!, status: OrderStatus): [Order!]!
+  order(id: ID!): Order
+  customer(id: ID!): Customer
+}

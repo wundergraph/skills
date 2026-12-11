@@ -1,0 +1,34 @@
+{
+  "name": "@wundergraph/skills",
+  "version": "1.0.0",
+  "description": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wundergraph/skills.git"
+  },
+  "homepage": "https://wundergraph.com",
+  "files": [
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "graphql",
+    "federation",
+    "wundergraph",
+    "cosmo",
+    "agent-skills",
+    "skills"
+  ],
+  "scripts": {
+    "lint:skills": "node tooling/lint-skills.mjs",
+    "lint:confidentiality": "node tooling/check-confidentiality.mjs",
+    "manifests:generate": "node tooling/generate-manifests.mjs",
+    "manifests:check": "node tooling/generate-manifests.mjs --check",
+    "packaging:npm": "node packaging/npm/generate-npm-packages.mjs",
+    "release:bump": "node tooling/bump-version.mjs",
+    "build:cli": "CGO_ENABLED=0 go build -trimpath -o bin/wg-skills ./cli/cmd/wg-skills",
+    "test:cli": "go test ./..."
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "id": "t3-connect-grpc-and-proto",
+  "skills": ["cosmo-connect"],
+  "prompt": "We are onboarding two services onto WunderGraph Cosmo Connect: (1) a standalone gRPC payments subgraph defined in `payments.graphql` and `connect-config.yaml` that is failing Cosmo Connect validation, and (2) a REST inventory service described in `inventory-openapi.yaml`. Fix `payments.graphql` and `connect-config.yaml` so they pass Cosmo Connect gRPC validation, generate `service.proto` and a deterministic `proto.lock` file locking the protobuf field numbers for `PaymentsService`, and convert `inventory-openapi.yaml` into a valid GraphQL subgraph SDL at `inventory.graphql`."
+}

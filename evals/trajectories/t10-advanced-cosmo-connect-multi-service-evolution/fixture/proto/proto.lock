@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "Invoice": {
+      "amount_cents": 2,
+      "currency": 3,
+      "id": 1,
+      "status": 4
+    },
+    "LookupInvoiceByIdRequest": {
+      "keys": 1
+    },
+    "LookupInvoiceByIdRequestKey": {
+      "id": 1
+    },
+    "LookupInvoiceByIdResponse": {
+      "result": 1
+    },
+    "QueryInvoiceRequest": {
+      "id": 1
+    },
+    "QueryInvoiceResponse": {
+      "invoice": 1
+    }
+  },
+  "service": "BillingService",
+  "sha256": "8f0ab7fd9033db82662973d6389d58e7b6f60f2ed358f4d722040013ccb233fa",
+  "version": 1
+}

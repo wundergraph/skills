@@ -1,0 +1,18 @@
+{
+  "format": "apollo-persisted-query-manifest",
+  "version": 1,
+  "operations": [
+    {
+      "id": "custom_get_payout_v1",
+      "name": "GetPayout",
+      "type": "query",
+      "body": "query GetPayout($id: ID!) { payout(id: $id) { id amountCents status } }"
+    },
+    {
+      "id": "custom_cancel_payout_v1",
+      "name": "CancelPayout",
+      "type": "mutation",
+      "body": "mutation CancelPayout($id: ID!) { cancelPayout(id: $id) }"
+    }
+  ]
+}
