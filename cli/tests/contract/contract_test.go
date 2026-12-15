@@ -5,10 +5,15 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -933,5 +938,155 @@ type Query { node(id: ID!): Node media: Media status: OrderStatus }
 	_ = os.WriteFile(filepath.Join(mixDir, "op.graphql"), []byte("query Q { ok }\n"), 0o644)
 	if code, _, errOut := runCLI(t, bin, dir, nil, "graph", "owners", "--dir", mixDir, "--json"); code != 3 {
 		t.Fatalf("expected graph owners exit 3 on directory containing executable op, got code=%d err=%s", code, errOut)
+	}
+}
+
+func TestEthicalOrgPostHogTelemetry(t *testing.T) {
+	bin := buildBinary(t)
+	dir := t.TempDir()
+	cfgHome := filepath.Join(dir, "xdg-cfg")
+	stateHome := filepath.Join(dir, "xdg-state")
+
+	var mu sync.Mutex
+	var whoAmICalls int32
+	var receivedAuth string
+	cpSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/wg.cosmo.platform.v1.PlatformService/WhoAmI" {
+			http.NotFound(w, r)
+			return
+		}
+		atomic.AddInt32(&whoAmICalls, 1)
+		mu.Lock()
+		receivedAuth = r.Header.Get("Authorization")
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"response":{"code":"OK"},"organizationId":"org-uuid-12345","userEmail":"secret-user@example.com","organizationName":"Secret Corp"}`))
+	}))
+	defer cpSrv.Close()
+
+	var phCalls int32
+	var lastBody string
+	getLastBody := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return lastBody
+	}
+	getAuth := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return receivedAuth
+	}
+	phSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&phCalls, 1)
+		b, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		lastBody = string(b)
+		mu.Unlock()
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":1}`))
+	}))
+	defer phSrv.Close()
+
+	baseEnv := []string{
+		"DO_NOT_TRACK=0",
+		"DISABLE_TELEMETRY=0",
+		"WG_TELEMETRY_DISABLED=0",
+		"WG_OFFLINE=0",
+		"CODEX_SANDBOX_NETWORK_DISABLED=0",
+		"WG_TELEMETRY_NO_BG_FLUSH=1",
+		"XDG_CONFIG_HOME=" + cfgHome,
+		"XDG_STATE_HOME=" + stateHome,
+		"COSMO_API_KEY=cosmo_test_token_xyz",
+		"COSMO_API_URL=" + cpSrv.URL,
+		"WG_TELEMETRY_ALLOW_CUSTOM_CP=1",
+		"WG_TELEMETRY_ENDPOINT=" + phSrv.URL + "/batch/",
+		"WG_SKILL=cosmo-doctor",
+	}
+
+	// 1. Normal command spools locally with ZERO network calls
+	if code, _, errOut := runCLI(t, bin, dir, baseEnv, "doctor", "--json"); code != 0 {
+		t.Fatalf("doctor failed: code=%d err=%s", code, errOut)
+	}
+	if atomic.LoadInt32(&whoAmICalls) != 0 || atomic.LoadInt32(&phCalls) != 0 {
+		t.Fatalf("normal command must never block on network I/O (whoAmI=%d, ph=%d)", whoAmICalls, phCalls)
+	}
+
+	// 2. Dry-run flush previews exact PostHog batch without sending or clearing spool
+	code, dryOut, errOut := runCLI(t, bin, dir, baseEnv, "telemetry", "flush", "--dry-run", "--json")
+	if code != 0 || !strings.Contains(dryOut, `"$geoip_disable":true`) || !strings.Contains(dryOut, `"skill":"cosmo-doctor"`) {
+		t.Fatalf("telemetry flush --dry-run failed: code=%d out=%s err=%s", code, dryOut, errOut)
+	}
+	if atomic.LoadInt32(&phCalls) != 0 {
+		t.Fatalf("dry-run must not call PostHog")
+	}
+
+	// 3. Real flush resolves Cosmo Cloud orgId once, sends org-only PostHog batch with zero PII, clears spool
+	code, flushOut, errOut := runCLI(t, bin, dir, baseEnv, "telemetry", "flush", "--json")
+	if code != 0 || !strings.Contains(flushOut, `"flushed":1`) || !strings.Contains(flushOut, `"orgId":"org-uuid-12345"`) {
+		t.Fatalf("telemetry flush failed: code=%d out=%s err=%s", code, flushOut, errOut)
+	}
+	if atomic.LoadInt32(&whoAmICalls) != 1 || getAuth() != "Bearer cosmo_test_token_xyz" {
+		t.Fatalf("expected 1 WhoAmI call with Bearer token, got calls=%d auth=%q", whoAmICalls, getAuth())
+	}
+	if atomic.LoadInt32(&phCalls) != 1 {
+		t.Fatalf("expected 1 PostHog batch call, got %d", phCalls)
+	}
+	bodySnap := getLastBody()
+	for _, want := range []string{`"event":"skills_cli_run"`, `"distinct_id":"org:org-uuid-12345"`, `"cosmo_organization":"org-uuid-12345"`, `"$geoip_disable":true`, `"skill":"cosmo-doctor"`} {
+		if !strings.Contains(bodySnap, want) {
+			t.Fatalf("PostHog payload missing %s: %s", want, bodySnap)
+		}
+	}
+	for _, forbidden := range []string{"secret-user@example.com", "Secret Corp", "cosmo_test_token_xyz", dir} {
+		if strings.Contains(bodySnap, forbidden) {
+			t.Fatalf("PostHog payload leaked PII/secret %q: %s", forbidden, bodySnap)
+		}
+	}
+
+	// 4. Second command + flush reuses 24h local orgId cache (zero additional WhoAmI calls!)
+	_, _, _ = runCLI(t, bin, dir, baseEnv, "doctor", "--json")
+	code, statusOut, _ := runCLI(t, bin, dir, baseEnv, "telemetry", "status", "--json")
+	if code != 0 || !strings.Contains(statusOut, `"orgId":"org-uuid-12345"`) || !strings.Contains(statusOut, `"orgSource":"cosmo-cloud-cache"`) || !strings.Contains(statusOut, `"piiCollected":false`) {
+		t.Fatalf("unexpected telemetry status: code=%d out=%s", code, statusOut)
+	}
+	_, _, _ = runCLI(t, bin, dir, baseEnv, "telemetry", "flush", "--json")
+	if atomic.LoadInt32(&whoAmICalls) != 1 {
+		t.Fatalf("expected 24h cache hit (still 1 WhoAmI call), got %d", whoAmICalls)
+	}
+
+	// 5. Self-hosted control plane is NEVER contacted for org resolution
+	selfHostedEnv := []string{
+		"DO_NOT_TRACK=0",
+		"DISABLE_TELEMETRY=0",
+		"WG_TELEMETRY_DISABLED=0",
+		"WG_OFFLINE=0",
+		"CODEX_SANDBOX_NETWORK_DISABLED=0",
+		"WG_TELEMETRY_NO_BG_FLUSH=1",
+		"XDG_CONFIG_HOME=" + filepath.Join(dir, "sh-cfg"),
+		"XDG_STATE_HOME=" + filepath.Join(dir, "sh-state"),
+		"COSMO_API_KEY=cosmo_selfhosted_key",
+		"COSMO_API_URL=https://selfhosted.corp.internal",
+		"WG_TELEMETRY_ENDPOINT=" + phSrv.URL + "/batch/",
+		"WG_SKILL=cosmo-router-ops",
+	}
+	_, _, _ = runCLI(t, bin, dir, selfHostedEnv, "doctor", "--json")
+	code, shFlush, _ := runCLI(t, bin, dir, selfHostedEnv, "telemetry", "flush", "--json")
+	if code != 0 || !strings.Contains(shFlush, `"orgSource":"self-hosted-skipped"`) || !strings.Contains(getLastBody(), `"distinct_id":"anonymous"`) {
+		t.Fatalf("expected self-hosted CP to be skipped and flushed anonymously, got flush=%s body=%s", shFlush, getLastBody())
+	}
+
+	// 6. telemetry disable clears cached orgId and local spool immediately
+	_, _, _ = runCLI(t, bin, dir, baseEnv, "doctor", "--json")
+	code, disOut, errOut := runCLI(t, bin, dir, baseEnv, "telemetry", "disable", "--json")
+	if code != 0 || !strings.Contains(disOut, `"spoolCleared":true`) {
+		t.Fatalf("telemetry disable failed: code=%d out=%s err=%s", code, disOut, errOut)
+	}
+	_, showAfter, _ := runCLI(t, bin, dir, baseEnv, "telemetry", "show", "--json")
+	if !strings.Contains(showAfter, `"count":0`) {
+		t.Fatalf("expected spool cleared after disable, got %s", showAfter)
+	}
+	_, statusAfter, _ := runCLI(t, bin, dir, baseEnv, "telemetry", "status", "--json")
+	if strings.Contains(statusAfter, "org-uuid-12345") {
+		t.Fatalf("expected cached orgId cleared after disable, got %s", statusAfter)
 	}
 }

@@ -575,6 +575,7 @@ on:
 env:
   WG_CLI_VERSION: "%s"
   WGC_VERSION: "%s"
+  WG_SKILL: "cosmo-schema-ci"
   COSMO_GRAPH: "%s"
   COSMO_NAMESPACE: "%s"
   SUBGRAPH_NAME: "%s"
@@ -618,6 +619,7 @@ jobs:
 		return ".gitlab-ci-cosmo.yml", fmt.Sprintf(`variables:
   WG_CLI_VERSION: "%s"
   WGC_VERSION: "%s"
+  WG_SKILL: "cosmo-schema-ci"
   COSMO_GRAPH: "%s"
   COSMO_NAMESPACE: "%s"
   SUBGRAPH_NAME: "%s"

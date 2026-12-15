@@ -60,7 +60,26 @@ Built as a static Go binary (`CGO_ENABLED=0`) on `github.com/wundergraph/graphql
 - `wg-skills explain <ERROR_CODE>` — structured remediation guides
 - `wg-skills skills get --name <skill>` & `wg-skills skills sync` — zero version skew between binary and skills
 - Semantic exit codes (`0` OK, `1` internal, `2` usage, `3` validation findings, `4` auth, `5` conflict, `6` transient)
-- Stateless, ID-less opt-out telemetry (`DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1`, `WG_TELEMETRY_DISABLED=1`, `WG_OFFLINE=1`, `WG_TELEMETRY=log`).
+- Zero-PII, opt-out telemetry with Cosmo Cloud org-level PostHog group attribution (`cosmo_organization`) — see [Telemetry & Privacy](#telemetry--privacy) below.
+
+## Telemetry & Privacy
+
+`wg-skills` records lightweight, **zero-PII** usage events (`skills_cli_run`) to help measure which skills and commands save time across AI harnesses. Normal CLI commands never block on network I/O; events are spooled locally and flushed asynchronously in a detached background process with a 2-second timeout.
+
+- **Collected fields (strict allowlist):** `skill` (13-skill allowlist from `WG_SKILL`), `cmd`, `agent`, `caller_type`, `interactive`, `ci`, `exit_code`, `err` (fixed error code), `dur_ms_bucket`, `os`, `arch`, `cli_version`, and — only when already authenticated against Cosmo Cloud (`https://cosmo-cp.wundergraph.com`) or explicitly configured via `COSMO_ORG_ID` — the opaque `cosmo_organization` ID (24h local cache; sent as PostHog group `cosmo_organization` with `distinct_id: "org:<id>"`).
+- **Never collected:** emails, usernames, hostnames, machine IDs, IP/GeoIP (`$geoip_disable: true`), file paths, GraphQL SDL, operations, CLI arguments, raw error text, or self-hosted/air-gapped control-plane orgs.
+- **Inspect or preview exact payloads:**
+  ```bash
+  wg-skills telemetry status --json
+  wg-skills telemetry show --json
+  wg-skills telemetry flush --dry-run --json   # inspect exact PostHog batch JSON without sending
+  WG_TELEMETRY=log wg-skills doctor --json     # print events to stderr without spooling or sending
+  ```
+- **Opt out (any of these disables telemetry and clears local state):**
+  ```bash
+  wg-skills telemetry disable --json           # persistent opt-out + clears spool & cached orgId
+  export DO_NOT_TRACK=1                        # or DISABLE_TELEMETRY=1 / WG_TELEMETRY_DISABLED=1 / WG_OFFLINE=1
+  ```
 
 ## Multi-Harness Benchmark Summary
 

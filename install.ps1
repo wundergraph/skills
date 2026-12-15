@@ -1,7 +1,7 @@
 # Standalone Windows PowerShell installer for wg-skills (SHA-256 verified GitHub Release binary).
-# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.0.1).
+# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.1.0).
 param(
-  [string]$Version = "1.0.1",
+  [string]$Version = "1.1.0",
   [string]$InstallDir = "$env:LOCALAPPDATA\Programs\wg-skills"
 )
 $ErrorActionPreference = "Stop"

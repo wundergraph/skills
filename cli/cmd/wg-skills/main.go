@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -34,7 +35,7 @@ func main() {
 	reg := buildRegistry()
 	cmdPath, code, errCode := reg.ParseAndRun(os.Args[1:], os.Stdout, os.Stderr, os.Stdin)
 	caller := output.DetectCaller()
-	if cmdPath != "" && cmdPath != "telemetry show" && cmdPath != "telemetry status" {
+	if cmdPath != "" && !strings.HasPrefix(cmdPath, "telemetry ") {
 		telemetry.Record(os.Stderr, Version, cmdPath, caller, code, errCode, time.Since(start))
 	}
 	os.Exit(code)
@@ -439,26 +440,35 @@ func buildRegistry() *registry.Registry {
 		},
 	})
 
-	// 14. telemetry status / enable / disable / show
+	// 14. telemetry status / enable / disable / show / flush
 	r.Register(&registry.CommandSpec{
 		Path:       "telemetry status",
-		Summary:    "Show stateless telemetry configuration and active opt-out flags",
+		Summary:    "Show zero-PII telemetry configuration, org attribution status, and active opt-out flags",
 		SideEffect: registry.SideEffectReadOnly,
 		ExitCodes:  []int{exitcodes.OK},
 		Example:    "wg-skills telemetry status --json",
 		Handler: func(ctx *registry.Context) (*registry.Result, error) {
 			reason := telemetry.OptOutReason()
+			orgID, orgSource := telemetry.CachedOrgIdentity()
+			pending := len(telemetry.ReadSpool(0))
 			return &registry.Result{Data: map[string]any{
-				"enabled":      reason == "",
-				"optOutReason": reason,
-				"idLess":       true,
-				"debugLogMode": telemetry.DebugLogMode(),
+				"enabled":         reason == "",
+				"optOutReason":    reason,
+				"piiCollected":    false,
+				"geoipDisabled":   true,
+				"posthogGroupKey": "cosmo_organization",
+				"orgId":           orgID,
+				"orgSource":       orgSource,
+				"spooledCount":    pending,
+				"endpoint":        telemetry.EffectiveEndpoint(),
+				"debugLogMode":    telemetry.DebugLogMode(),
+				"optOutEnvVars":   []string{"DO_NOT_TRACK=1", "DISABLE_TELEMETRY=1", "WG_TELEMETRY_DISABLED=1", "WG_OFFLINE=1"},
 			}}, nil
 		},
 	})
 	r.Register(&registry.CommandSpec{
 		Path:        "telemetry disable",
-		Summary:     "Persistently disable anonymous CLI telemetry in user config",
+		Summary:     "Persistently disable CLI telemetry and clear cached org ID and local spool",
 		SideEffect:  registry.SideEffectMutating,
 		SupportsDry: true,
 		ExitCodes:   []int{exitcodes.OK},
@@ -466,17 +476,21 @@ func buildRegistry() *registry.Registry {
 		Handler: func(ctx *registry.Context) (*registry.Result, error) {
 			cfg := telemetry.LoadConfig()
 			cfg.Enabled = false
+			cfg.OrgID = ""
+			cfg.OrgIDFetchedAt = ""
+			cfg.AuthFingerprint = ""
 			if !ctx.DryRun {
+				telemetry.ClearSpool()
 				if err := telemetry.SaveConfig(cfg); err != nil {
 					return nil, err
 				}
 			}
-			return &registry.Result{Data: map[string]any{"enabled": false, "dryRun": ctx.DryRun}}, nil
+			return &registry.Result{Data: map[string]any{"enabled": false, "spoolCleared": !ctx.DryRun, "dryRun": ctx.DryRun}}, nil
 		},
 	})
 	r.Register(&registry.CommandSpec{
 		Path:        "telemetry enable",
-		Summary:     "Re-enable stateless, ID-less CLI telemetry in user config",
+		Summary:     "Re-enable zero-PII CLI telemetry in user config",
 		SideEffect:  registry.SideEffectMutating,
 		SupportsDry: true,
 		ExitCodes:   []int{exitcodes.OK},
@@ -504,6 +518,22 @@ func buildRegistry() *registry.Registry {
 				events = []telemetry.Event{}
 			}
 			return &registry.Result{Data: map[string]any{"events": events, "count": len(events)}}, nil
+		},
+	})
+	r.Register(&registry.CommandSpec{
+		Path:        "telemetry flush",
+		Summary:     "Flush spooled zero-PII telemetry events to PostHog (use --dry-run to inspect exact batch payload without sending)",
+		SideEffect:  registry.SideEffectMutating,
+		SupportsDry: true,
+		Flags: []registry.FlagSpec{
+			{Name: "background", Type: "bool", Default: false, Description: "Internal flag used by detached non-blocking flush"},
+		},
+		ExitCodes: []int{exitcodes.OK},
+		Example:   "wg-skills telemetry flush --dry-run --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			rep := telemetry.Flush(context.Background(), ctx.DryRun)
+			dr := ctx.DryRun
+			return &registry.Result{Data: rep, Meta: &output.Meta{DryRun: &dr}}, nil
 		},
 	})
 
