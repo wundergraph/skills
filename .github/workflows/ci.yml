@@ -35,3 +35,5 @@ jobs:
         run: node tooling/check-confidentiality.mjs
       - name: Generate and verify npm v12-safe packaging
         run: node packaging/npm/generate-npm-packages.mjs
+      - name: Test npm inventory, tarball verification and checked publishing
+        run: node --test packaging/npm/packages.test.mjs scripts/npm-verify-tarballs.test.mjs scripts/npm-publish-checked.test.mjs
