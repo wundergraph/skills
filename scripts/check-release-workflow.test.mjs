@@ -26,6 +26,18 @@ test("the real workflows pass", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+// Sets the args of release.yml's snapshot GoReleaser step.
+function goreleaserArgs(args) {
+  return `(.jobs.release.steps[] | select(.name == "Run GoReleaser (snapshot dry-run)") | .with.args) = "${args}"`;
+}
+
+test("valid GoReleaser --skip keys pass in either flag form", () => {
+  for (const args of ["release --snapshot --clean --skip=publish,homebrew,scoop", "release --snapshot --clean --skip homebrew --skip=scoop"]) {
+    const result = check(goreleaserArgs(args));
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
 const bad = {
   "workflow-level id-token": '.permissions["id-token"] = "write"',
   "workflow-level write-all": '.permissions = "write-all"',
@@ -50,5 +62,20 @@ for (const [name, edit] of Object.entries(bad)) {
   test(`rejects ${name}`, () => {
     const result = check(edit);
     assert.notEqual(result.status, 0, result.stdout);
+  });
+}
+
+// GoReleaser v2 rejects these before building, so a dry run would never produce npm-tarballs.
+for (const [name, args] of Object.entries({
+  "--skip=homebrew_casks": "release --snapshot --clean --skip=homebrew_casks,scoop",
+  "--skip=scoops": "release --snapshot --clean --skip=homebrew,scoops",
+  "--skip with a space": "release --snapshot --clean --skip homebrew_casks",
+  "a second --skip flag": "release --snapshot --clean --skip=homebrew --skip=brews",
+  "--skip with no keys": "release --snapshot --clean --skip=",
+})) {
+  test(`rejects GoReleaser ${name}`, () => {
+    const result = check(goreleaserArgs(args));
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stderr, /not a GoReleaser v2 release skip key|--skip has no keys/);
   });
 }

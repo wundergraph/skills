@@ -32,6 +32,31 @@ for wf in "${WORKFLOWS[@]}"; do
   done
 done
 
+# GoReleaser v2 validates --skip before it runs, so an unknown key stops a release before any build.
+# The Release key set of goreleaser v2.20.6, internal/skips/skips.go.
+GORELEASER_RELEASE_SKIPS=" publish announce sign validate sbom ko docker winget chocolatey snapcraft scoop homebrew nix aur aur-source nfpm makeself flatpak srpm before notarize archive mcp iru changelog "
+for wf in "${WORKFLOWS[@]}"; do
+  while IFS= read -r args; do
+    read -r -a words <<< "${args}"
+    for ((i = 0; i < ${#words[@]}; i++)); do
+      case "${words[i]}" in
+        --skip=*) keys="${words[i]#--skip=}" ;;
+        --skip) keys="${words[i + 1]:-}"; i=$((i + 1)) ;;
+        *) continue ;;
+      esac
+      keys="${keys//\"/}"; keys="${keys//\'/}"
+      [ -n "${keys}" ] || fail "${wf}: goreleaser-action --skip has no keys in '${args}'"
+      IFS=, read -r -a list <<< "${keys}"
+      for key in "${list[@]}"; do
+        case "${GORELEASER_RELEASE_SKIPS}" in
+          *" ${key} "*) ;;
+          *) fail "${wf}: goreleaser-action --skip=${key} is not a GoReleaser v2 release skip key (valid:${GORELEASER_RELEASE_SKIPS% })" ;;
+        esac
+      done
+    done
+  done < <(yq '.jobs[].steps[]? | select((.uses // "") | test("^goreleaser/goreleaser-action@")) | (.with.args // "") | sub("\n"; " ")' "${wf}")
+done
+
 publish='.jobs["publish-npm"]'
 expect "publish-npm id-token" "write" "$(yq "${publish}.permissions[\"id-token\"]" "${RELEASE}")"
 expect "publish-npm permissions" "contents,id-token" "$(yq "${publish}.permissions | keys | sort | join(\",\")" "${RELEASE}")"
@@ -54,4 +79,4 @@ if [ "${failures}" -gt 0 ]; then
   echo "Release workflow check failed with ${failures} problem(s)." >&2
   exit 1
 fi
-echo "Release workflow check passed: only publish-npm has id-token: write, in environment release; no npm credential or registry-url."
+echo "Release workflow check passed: only publish-npm has id-token: write, in environment release; no npm credential or registry-url; GoReleaser --skip keys are valid."

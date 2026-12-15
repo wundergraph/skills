@@ -34,7 +34,9 @@ jobs:
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("release-meta.json","utf8")).version')"
+          set -euo pipefail
+          # Validates the raw JSON string before $(...) can strip a trailing newline.
+          VERSION="$(node scripts/release-version.mjs release-meta.json)"
           TAG="v${VERSION}"
           # Fails a prerelease version, or a real run off main, before anything is tagged.
           VERSION="${VERSION}" bash scripts/release-guard.sh
@@ -114,7 +116,7 @@ jobs:
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --snapshot --clean --skip=publish,homebrew_casks,scoops
+          args: release --snapshot --clean --skip=homebrew,scoop
 
       - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
