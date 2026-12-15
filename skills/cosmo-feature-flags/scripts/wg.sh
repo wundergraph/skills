@@ -1,9 +1,9 @@
 #!/bin/sh
 # scripts/wg.sh — run wg-skills, preferring an installed binary >= MIN, else pinned npx.
-# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.1.0).
+# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.1.1).
 set -eu
 MIN="1.0.0"
-PIN="1.1.0"
+PIN="1.1.1"
 PKG="@wundergraph/skills-cli"
 export WG_SKILL="${WG_SKILL:-cosmo-feature-flags}"
 
