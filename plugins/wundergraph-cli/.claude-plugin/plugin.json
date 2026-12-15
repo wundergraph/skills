@@ -1,6 +1,6 @@
 {
   "name": "wundergraph-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Optional Claude Code helper putting wg-skills on PATH",
   "author": {
     "name": "WunderGraph",

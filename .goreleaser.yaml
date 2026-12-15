@@ -49,6 +49,12 @@ homebrew_casks:
   - name: wg-skills
     binaries:
       - wg-skills
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/wg-skills"]
+          end
     skip_upload: "{{ if not .Env.HOMEBREW_TAP_GITHUB_TOKEN }}true{{ else }}false{{ end }}"
     repository:
       owner: wundergraph
