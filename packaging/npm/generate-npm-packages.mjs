@@ -10,11 +10,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { meta, platformPackages, cliPackage, repositoryUrl } from "./packages.mjs";
 
-const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const metaDir = path.join(ROOT, cliPackage.dir);
+const ROOT = process.cwd();
+const meta = JSON.parse(fs.readFileSync(path.join(ROOT, "release-meta.json"), "utf8"));
+const outBase = path.join(ROOT, "packaging", "npm", "dist");
 
 function parseArgs(argv) {
   let binariesDir = "";
@@ -25,6 +24,17 @@ function parseArgs(argv) {
   }
   return { binariesDir, requireBinaries };
 }
+
+const { binariesDir, requireBinaries } = parseArgs(process.argv.slice(2));
+
+const PLATFORMS = [
+  { pkg: "darwin-arm64", os: "darwin", cpu: "arm64", goos: "darwin", goarch: "arm64", bin: "wg-skills" },
+  { pkg: "darwin-x64", os: "darwin", cpu: "x64", goos: "darwin", goarch: "amd64", bin: "wg-skills" },
+  { pkg: "linux-x64", os: "linux", cpu: "x64", goos: "linux", goarch: "amd64", bin: "wg-skills" },
+  { pkg: "linux-arm64", os: "linux", cpu: "arm64", goos: "linux", goarch: "arm64", bin: "wg-skills" },
+  { pkg: "win32-x64", os: "win32", cpu: "x64", goos: "windows", goarch: "amd64", bin: "wg-skills.exe" },
+  { pkg: "win32-arm64", os: "win32", cpu: "arm64", goos: "windows", goarch: "arm64", bin: "wg-skills.exe" },
+];
 
 function findGoReleaserBinary(distRoot, p) {
   if (!distRoot || !fs.existsSync(distRoot)) return null;
@@ -43,6 +53,60 @@ function findGoReleaserBinary(distRoot, p) {
   if (fs.existsSync(flat)) return flat;
   return null;
 }
+
+fs.rmSync(outBase, { recursive: true, force: true });
+
+const optDeps = {};
+let copiedCount = 0;
+const missing = [];
+
+for (const p of PLATFORMS) {
+  const pkgName = `${meta.npmCliPackage}-${p.pkg}`;
+  optDeps[pkgName] = meta.version;
+  const dir = path.join(outBase, p.pkg);
+  const binDir = path.join(dir, "bin");
+  fs.mkdirSync(binDir, { recursive: true });
+
+  if (binariesDir) {
+    const srcBin = findGoReleaserBinary(binariesDir, p);
+    if (srcBin) {
+      const dstBin = path.join(binDir, p.bin);
+      fs.copyFileSync(srcBin, dstBin);
+      if (!p.bin.endsWith(".exe")) fs.chmodSync(dstBin, 0o755);
+      copiedCount++;
+    } else {
+      missing.push(`${pkgName} (${p.goos}/${p.goarch})`);
+    }
+  } else if (requireBinaries) {
+    missing.push(`${pkgName} (no --binaries-dir provided)`);
+  }
+
+  fs.copyFileSync(path.join(ROOT, "LICENSE"), path.join(dir, "LICENSE"));
+
+  const pj = {
+    name: pkgName,
+    version: meta.version,
+    description: `${meta.cliBinary} static Go binary for ${p.pkg}`,
+    license: meta.license,
+    repository: { type: "git", url: `git+${meta.repositoryUrl}.git` },
+    os: [p.os],
+    cpu: [p.cpu],
+    files: [`bin/${p.bin}`, "LICENSE"],
+  };
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pj, null, 2) + "\n");
+}
+
+if (requireBinaries && missing.length > 0) {
+  console.error(`ERROR: missing required native binaries:\n  - ${missing.join("\n  - ")}`);
+  process.exit(1);
+}
+
+// Meta package (NO postinstall script!)
+const metaDir = path.join(outBase, "cli");
+fs.mkdirSync(path.join(metaDir, "bin"), { recursive: true });
+fs.cpSync(path.join(ROOT, "skills"), path.join(metaDir, "skills"), { recursive: true });
+fs.copyFileSync(path.join(ROOT, "LICENSE"), path.join(metaDir, "LICENSE"));
+fs.copyFileSync(path.join(ROOT, "README.md"), path.join(metaDir, "README.md"));
 
 const shim = `#!/usr/bin/env node
 import { spawnSync } from "node:child_process";
@@ -70,79 +134,23 @@ if (!binPath) {
 const res = spawnSync(binPath, process.argv.slice(2), { stdio: "inherit" });
 process.exit(res.status ?? 1);
 `;
+fs.writeFileSync(path.join(metaDir, "bin", "wg-skills.mjs"), shim, { mode: 0o755 });
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { binariesDir, requireBinaries } = parseArgs(process.argv.slice(2));
-  fs.rmSync(path.dirname(metaDir), { recursive: true, force: true });
-
-  const optDeps = {};
-  let copiedCount = 0;
-  const missing = [];
-
-  for (const { name: pkgName, dir: relativeDir, platform: p } of platformPackages) {
-    const dir = path.join(ROOT, relativeDir);
-    optDeps[pkgName] = meta.version;
-    const binDir = path.join(dir, "bin");
-    fs.mkdirSync(binDir, { recursive: true });
-
-    if (binariesDir) {
-      const srcBin = findGoReleaserBinary(binariesDir, p);
-      if (srcBin) {
-        const dstBin = path.join(binDir, p.bin);
-        fs.copyFileSync(srcBin, dstBin);
-        if (!p.bin.endsWith(".exe")) fs.chmodSync(dstBin, 0o755);
-        copiedCount++;
-      } else {
-        missing.push(`${pkgName} (${p.goos}/${p.goarch})`);
-      }
-    } else if (requireBinaries) {
-      missing.push(`${pkgName} (no --binaries-dir provided)`);
-    }
-
-    fs.copyFileSync(path.join(ROOT, "LICENSE"), path.join(dir, "LICENSE"));
-
-    const pj = {
-      name: pkgName,
-      version: meta.version,
-      description: `${meta.cliBinary} static Go binary for ${p.pkg}`,
-      license: meta.license,
-      repository: { type: "git", url: repositoryUrl },
-      os: [p.os],
-      cpu: [p.cpu],
-      files: [`bin/${p.bin}`, "LICENSE"],
-    };
-    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pj, null, 2) + "\n");
-  }
-
-  if (requireBinaries && missing.length > 0) {
-    console.error(`ERROR: missing required native binaries:\n  - ${missing.join("\n  - ")}`);
-    process.exit(1);
-  }
-
-  // Meta package (NO postinstall script!)
-  fs.mkdirSync(path.join(metaDir, "bin"), { recursive: true });
-  fs.cpSync(path.join(ROOT, "skills"), path.join(metaDir, "skills"), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, "LICENSE"), path.join(metaDir, "LICENSE"));
-  fs.copyFileSync(path.join(ROOT, "README.md"), path.join(metaDir, "README.md"));
-
-  fs.writeFileSync(path.join(metaDir, "bin", cliPackage.bin), shim, { mode: 0o755 });
-
-  const metaPkg = {
-    name: cliPackage.name,
-    version: meta.version,
-    description: meta.description,
-    license: meta.license,
-    type: "module",
-    repository: { type: "git", url: repositoryUrl },
-    homepage: meta.homepage,
-    bin: { [meta.cliBinary]: `bin/${cliPackage.bin}` },
-    files: [`bin/${cliPackage.bin}`, "skills/", "README.md", "LICENSE"],
-    engines: { node: ">=20" },
-    optionalDependencies: optDeps,
-  };
-  fs.writeFileSync(path.join(metaDir, "package.json"), JSON.stringify(metaPkg, null, 2) + "\n");
-  console.log(
-    `Generated npm v12-safe meta-package + ${platformPackages.length} platform optionalDependencies packages under packaging/npm/dist/` +
-      (binariesDir ? ` (${copiedCount}/${platformPackages.length} native binaries copied).` : " (metadata-only dry run).")
-  );
-}
+const metaPkg = {
+  name: meta.npmCliPackage,
+  version: meta.version,
+  description: meta.description,
+  license: meta.license,
+  type: "module",
+  repository: { type: "git", url: `git+${meta.repositoryUrl}.git` },
+  homepage: meta.homepage,
+  bin: { [meta.cliBinary]: "bin/wg-skills.mjs" },
+  files: ["bin/wg-skills.mjs", "skills/", "README.md", "LICENSE"],
+  engines: { node: ">=20" },
+  optionalDependencies: optDeps,
+};
+fs.writeFileSync(path.join(metaDir, "package.json"), JSON.stringify(metaPkg, null, 2) + "\n");
+console.log(
+  `Generated npm v12-safe meta-package + ${PLATFORMS.length} platform optionalDependencies packages under packaging/npm/dist/` +
+    (binariesDir ? ` (${copiedCount}/${PLATFORMS.length} native binaries copied).` : " (metadata-only dry run).")
+);

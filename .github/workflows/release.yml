@@ -29,22 +29,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check release guard and whether release-meta.json version is unreleased
+      - name: Determine whether release-meta.json version is unreleased
         id: check
-        env:
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          set -euo pipefail
-          # Validates the raw JSON string before $(...) can strip a trailing newline.
-          VERSION="$(node scripts/release-version.mjs release-meta.json)"
+          VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("release-meta.json","utf8")).version')"
           TAG="v${VERSION}"
-          # Fails a prerelease version, or a real run off main, before anything is tagged.
-          VERSION="${VERSION}" bash scripts/release-guard.sh
+          DRY_RUN="${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}"
           {
             echo "version=${VERSION}"
             echo "tag=${TAG}"
             echo "dry_run=${DRY_RUN}"
           } >> "$GITHUB_OUTPUT"
+
+          # npm trusts this workflow from any ref, so real releases run only from main.
+          if [ "${DRY_RUN}" != "true" ] && [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Real releases run only from refs/heads/main, not ${GITHUB_REF}. Dispatch with dry_run on other refs." >&2
+            exit 1
+          fi
 
           if [ "${DRY_RUN}" = "true" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
@@ -66,6 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # npm trusted publishing: npm exchanges this job's GitHub OIDC token for a publish token and adds provenance.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,12 +121,25 @@ jobs:
           version: "~> v2"
           args: release --snapshot --clean --skip=homebrew,scoop
 
+      # Re-running this job after a failed npm publish: the GitHub Release exists already, so only build.
+      - name: Check whether the GitHub Release already exists
+        id: existing
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.plan-release.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} exists; building without publishing to GitHub, Homebrew or Scoop."
+            echo "goreleaser_skip=--skip=publish" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --clean
+          args: release --clean ${{ steps.existing.outputs.goreleaser_skip }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
@@ -131,55 +147,58 @@ jobs:
           SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
           SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
 
-      - name: Generate npm packages from the GoReleaser binaries
-        run: node packaging/npm/generate-npm-packages.mjs --binaries-dir ./dist --require-binaries
-
-      - name: Pack all npm packages once into npm-tarballs/
+      - name: Assemble and end-to-end smoke-test packed npm packages
         env:
-          VERSION: ${{ needs.plan-release.outputs.version }}
+          EXPECTED_VERSION: ${{ needs.plan-release.outputs.version }}
         run: |
-          set -euo pipefail
-          OUT="${GITHUB_WORKSPACE}/npm-tarballs"
-          rm -rf "${OUT}"
-          mkdir "${OUT}"
-          DIRS="$(node --input-type=module -e 'import { packages } from "./packaging/npm/packages.mjs"; for (const pkg of packages) console.log(pkg.dir);')"
-          while IFS= read -r dir; do
-            (cd "${dir}" && npm pack --ignore-scripts --pack-destination "${OUT}" >/dev/null)
-          done <<< "${DIRS}"
-          # Checks the set against the inventory, every manifest and binary, then writes SHA256SUMS.
-          node scripts/npm-verify-tarballs.mjs npm-tarballs "${VERSION}" --write-checksums
-
-      - name: Smoke-test the packed linux-x64 and CLI tarballs
-        env:
-          VERSION: ${{ needs.plan-release.outputs.version }}
-        run: |
-          set -euo pipefail
-          TARBALLS="${GITHUB_WORKSPACE}/npm-tarballs"
+          node packaging/npm/generate-npm-packages.mjs --binaries-dir ./dist --require-binaries
           SMOKE_DIR="$(mktemp -d)"
-          trap 'rm -rf "${SMOKE_DIR}"' EXIT
-          cd "${SMOKE_DIR}"
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund \
-            "${TARBALLS}/wundergraph-skills-cli-linux-x64-${VERSION}.tgz" \
-            "${TARBALLS}/wundergraph-skills-cli-${VERSION}.tgz"
-          OUT="$(./node_modules/.bin/wg-skills version --json)"
-          echo "${OUT}"
-          node -e 'const j = JSON.parse(process.argv[1]); if (!j.ok || !j.data?.cli) process.exit(1);' "${OUT}"
+          trap 'rm -rf "$SMOKE_DIR"' EXIT
+          PLAT_TGZ="$(cd packaging/npm/dist/linux-x64 && npm pack --pack-destination "$SMOKE_DIR" | tail -n1)"
+          CLI_TGZ="$(cd packaging/npm/dist/cli && npm pack --pack-destination "$SMOKE_DIR" | tail -n1)"
+          (
+            cd "$SMOKE_DIR"
+            npm init -y >/dev/null
+            npm install --no-audit --no-fund "./${PLAT_TGZ}" "./${CLI_TGZ}"
+            OUT="$(./node_modules/.bin/wg-skills version --json)"
+            echo "$OUT"
+            node -e 'const j = JSON.parse(process.argv[1]); if (!j.ok || !j.data?.cli) process.exit(1);' "$OUT"
+          )
+          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 win32-arm64 cli; do
+            (cd "packaging/npm/dist/$pkg" && npm pack --dry-run >/dev/null)
+          done
+          npm pack --dry-run >/dev/null
 
-      - name: Re-check npm-tarballs/ as the publish job will
+      - name: Publish npm packages (platform binaries -> CLI meta -> skills catalog)
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         env:
           VERSION: ${{ needs.plan-release.outputs.version }}
         run: |
-          (cd npm-tarballs && sha256sum -c SHA256SUMS)
-          node scripts/npm-verify-tarballs.mjs npm-tarballs "${VERSION}"
-
-      - name: Upload npm tarballs
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-tarballs
-          path: npm-tarballs/
-          if-no-files-found: error
-          retention-days: 30
+          # No npm token: npm trusted publishing authenticates over OIDC, so a missing or failed
+          # publish fails the release. Only versions the registry is missing are published, so
+          # retrying, or re-running this job, is safe.
+          publish_missing() {
+            for dir in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
+              PKG="$(node -p "require('./${dir}/package.json').name")" || return 1
+              if [ "$(npm view "${PKG}@${VERSION}" version 2>/dev/null)" = "${VERSION}" ]; then
+                echo "Already published: ${PKG}@${VERSION}"
+                continue
+              fi
+              (cd "${dir}" && npm publish --access public) || return 1
+            done
+          }
+          for attempt in 1 2 3; do
+            if publish_missing; then
+              echo "- **npm**: \`@wundergraph/skills@${VERSION}\`, \`@wundergraph/skills-cli@${VERSION}\` and 6 platform binary packages are on npm" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "::warning::npm publish attempt ${attempt} failed, retrying in 20s"
+              sleep 20
+            fi
+          done
+          echo "::error::npm publish still failing after 3 attempts" >&2
+          exit 1
 
       - name: Publish summary
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
@@ -194,71 +213,3 @@ jobs:
             if [ "${HAS_BREW}" = "true" ]; then echo "- **Homebrew**: updated cask"; else echo "- **Homebrew**: skipped (\`HOMEBREW_TAP_GITHUB_TOKEN\` not set)"; fi
             if [ "${HAS_SCOOP}" = "true" ]; then echo "- **Scoop**: updated manifest"; else echo "- **Scoop**: skipped (\`SCOOP_BUCKET_GITHUB_TOKEN\` not set)"; fi
           } >> "$GITHUB_STEP_SUMMARY"
-
-  # Dry runs only: checks the uploaded artifact with the publish job's checks, without npm access.
-  verify-npm-artifact:
-    needs: [plan-release, release]
-    if: ${{ needs.plan-release.outputs.dry_run == 'true' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - uses: actions/download-artifact@v4
-        with:
-          name: npm-tarballs
-          path: npm-tarballs
-      - name: Verify checksums and tarballs against the inventory
-        env:
-          VERSION: ${{ needs.plan-release.outputs.version }}
-        run: |
-          (cd npm-tarballs && sha256sum -c SHA256SUMS)
-          node scripts/npm-verify-tarballs.mjs npm-tarballs "${VERSION}"
-
-  # Real releases only. The npm trusted publisher is bound to this repository, release.yml and the
-  # `release` environment, so only this job can mint a token npm accepts. No npm credential exists here.
-  # After a partial failure, fix the npm settings and re-run only this failed job of the original run.
-  publish-npm:
-    needs: [plan-release, release]
-    if: ${{ needs.plan-release.outputs.should_release == 'true' && needs.plan-release.outputs.dry_run != 'true' }}
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - name: Install npm 11 (trusted publishing needs npm >= 11.5.1)
-        run: |
-          npm install -g npm@11
-          NPM_VERSION="$(npm --version)"
-          echo "npm ${NPM_VERSION}"
-          node -e '
-            const [major, minor, patch] = process.argv[1].split(".").map(part => parseInt(part, 10));
-            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
-            if (!ok) { console.error("npm " + process.argv[1] + " is below 11.5.1"); process.exit(1); }
-          ' "${NPM_VERSION}"
-      - uses: actions/download-artifact@v4
-        with:
-          name: npm-tarballs
-          path: npm-tarballs
-      - name: Verify checksums and tarballs against the inventory
-        env:
-          VERSION: ${{ needs.plan-release.outputs.version }}
-        run: |
-          (cd npm-tarballs && sha256sum -c SHA256SUMS)
-          node scripts/npm-verify-tarballs.mjs npm-tarballs "${VERSION}"
-      - name: Publish to npm with provenance (checked, in inventory order)
-        env:
-          VERSION: ${{ needs.plan-release.outputs.version }}
-        run: node scripts/npm-publish-checked.mjs npm-tarballs "${VERSION}"

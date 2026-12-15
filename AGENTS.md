@@ -35,28 +35,31 @@ node evals/runners/run-evals.mjs --help         # Multi-harness trigger & A/B tr
 
 ## Releasing
 
-For a stable release, run `npm run release:bump -- <X.Y.Z>`, commit all regenerated files and merge the PR to `main`. [release.yml](.github/workflows/release.yml) checks `release-meta.json` and skips versions already tagged. Only `publish-npm` gets `id-token: write`. It publishes the tested tarballs with provenance through GitHub Actions OIDC in the `release` environment. Never add an npm credential or token fallback to CI.
+For a stable release, run `npm run release:bump -- <X.Y.Z>`, commit all regenerated files and merge the PR to `main`. [release.yml](.github/workflows/release.yml) releases any version that is not tagged yet. The `release` job publishes the eight npm packages with npm trusted publishing: it has `id-token: write`, and npm exchanges the job's GitHub OIDC token for publish rights and adds provenance. There is no npm token, so a missing or failed publish fails the release. Never add an npm token to CI.
 
-### One-time rollout for the repository owner
+The publish step publishes only the versions the registry is missing, and retries three times. If it still fails, fix the cause (usually the trusted publisher settings on npmjs.com) and re-run the failed `release` job. The re-run reuses the tag and the GitHub Release and publishes only the missing packages. Never delete the tag.
 
-- [ ] **Dry run.** Dispatch `release.yml` on the workflow PR branch with `dry_run: true` (the default is a real release). Confirm `release` and `verify-npm-artifact` pass and `publish-npm` is skipped. Download and inspect `npm-tarballs` for eight 1.0.1 tarballs and `SHA256SUMS`. Check the extracted directory with `node scripts/npm-verify-tarballs.mjs npm-tarballs 1.0.1`.
-- [ ] **Restrict deployments.** Create the GitHub environment `release` in `wundergraph/skills` and allow deployments only from the `main` branch. Merge the workflow PR at the already tagged 1.0.1. Hold other version bumps until rollout is complete.
-- [ ] **Create package records.** On your laptop, use npm ≥ 11.15 with 2FA and publish rights on `@wundergraph`. Run `npm stage publish ./<file>.tgz --access public` for each downloaded tarball. Confirm each package's settings page opens. Never approve the staged 1.0.1 versions. npm shows its own `0.0.0-stage` placeholder. Staging reserves a version, so keep 1.0.2 free. Prepare the bump PR with `npm run release:bump -- 1.0.2`, commit all regenerated files and get it ready to merge.
-- [ ] **Configure trusted publishers and merge within 48 hours.** For each package in [the inventory](packaging/npm/packages.mjs), run `npm trust github <pkg> --file release.yml --repo wundergraph/skills --env release --allow-publish` or enter those exact case-sensitive values on npmjs.com and allow direct publishing. Merge the bump PR. Recreate any publisher that expires after 48 hours without use.
-- [ ] **Verify 1.0.2.** Confirm `publish-npm` published all eight packages. For each, check that `npm view <pkg>@1.0.2 dist.attestations.provenance --json` returns metadata and inspect the provenance statement for the bump PR's merge commit. Confirm `npm view @wundergraph/skills dist-tags.latest` returns `1.0.2`. In a fresh project, run `npm install @wundergraph/skills-cli@1.0.2` and confirm `npm audit signatures` passes.
-- [ ] **Lock down all eight packages.** Select “Require two-factor authentication and disallow tokens” on each package and recheck the saved setting. Reject all eight staged 1.0.1 versions.
+### One-time setup for the repository owner
 
-If staging cannot create a new package record, the owner can manually publish the real 1.0.1 tarball with 2FA. That version will lack provenance. Use trusted publishing from 1.0.2 onward.
+1. Merge the PR that adds trusted publishing. It keeps version 1.0.1, which is already tagged, so nothing is released.
+2. Create the eight packages by publishing 1.0.1 by hand, logged in to npm with 2FA and publish rights on `@wundergraph`, from a checkout of tag `v1.0.1`:
 
-### Recovering a partial npm release
+   ```bash
+   gh release download v1.0.1 -D /tmp/wg-1.0.1 -p 'wg-skills_1.0.1_*.tar.gz' -p 'wg-skills_1.0.1_*.zip'
+   for f in /tmp/wg-1.0.1/wg-skills_1.0.1_*; do
+     d="dist/$(basename "$f" | sed -E 's/^wg-skills_1\.0\.1_//; s/\.(tar\.gz|zip)$//')"
+     mkdir -p "$d" && case "$f" in *.zip) unzip -qo "$f" -d "$d" ;; *) tar -xzf "$f" -C "$d" ;; esac
+   done
+   node packaging/npm/generate-npm-packages.mjs --binaries-dir dist --require-binaries
+   for d in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
+     (cd "$d" && npm publish --access public)
+   done
+   ```
 
-The tag already exists and the GitHub Release, Homebrew and Scoop may already be public. Fix the npm settings, then **re-run only the failed `publish-npm` job of the original run**. A new dispatch or full rerun sees the tag, sets `should_release=false` and skips publishing. Never delete the tag.
+3. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, no environment. Then release 1.0.2 within 48 hours (`npm run release:bump -- 1.0.2`), since an unused trusted publisher expires.
+4. Optional: after 1.0.2 is on npm, set "Require two-factor authentication and disallow tokens" on each package.
 
-The retry uses the original tarballs and skips an existing version only if its SHA-512 integrity matches and it has provenance. Stop and prepare a reviewed recovery release if an immutable version fails those checks, the workflow needs changes, GitHub's 30-day rerun window has closed or the artifact is unavailable (30-day retention).
-
-### Adding an npm package
-
-Add it to [the inventory](packaging/npm/packages.mjs) before its consumers and update generation and tests. Before the first release, dry-run the branch and stage the new tarball at a version you will never release. Confirm the settings page opens, configure the same trusted publisher within 48 hours of first use and verify provenance after release. Apply the same token restriction and reject the staged version.
+To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish its first version by hand, and add the same trusted publisher.
 
 ## Deeper Scoped Guidance
 
