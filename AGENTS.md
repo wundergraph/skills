@@ -43,8 +43,8 @@ The job tags, builds, publishes to npm, and only then runs GoReleaser to publish
 
 ### One-time setup for the repository owner
 
-1. In the repository settings, create the environment `release` and set its deployment branches to "Selected branches and tags" with only `main`. Do this before the first release.
-2. Merge the PR that adds trusted publishing. Running the workflow on version 1.0.1 releases nothing, because `v1.0.1` is already tagged.
+1. Before merging the PR that adds trusted publishing, create the environment `release` in the repository settings (or open it, if a workflow run already created it without protection) and set its deployment branches to "Selected branches and tags" with only `main`.
+2. Merge the PR. Running the workflow on a version that is already tagged releases nothing, so the merge releases nothing: `main` is at 1.1.0 and `v1.1.0` is tagged, as `v1.0.1` was when the PR was written.
 3. npm adds trusted publishers only to existing packages, so publish a `0.0.0` placeholder of each package: a `package.json` with only `name` and `version`. Log in to npm with 2FA and publish rights on `@wundergraph`, then paste this into a terminal (it skips placeholders already on npm, so you can paste it again after an error):
 
    ```bash
@@ -60,11 +60,11 @@ The job tags, builds, publishes to npm, and only then runs GoReleaser to publish
    ```
 
 4. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, environment `release`, and allow direct publishing (`npm publish`) under the allowed actions.
-5. Within 48 hours, since a trusted publisher that has never published expires, release 1.0.2: run `npm run release:bump -- 1.0.2`, commit all regenerated files and merge the PR to `main`.
-6. After 1.0.2 is on npm, deprecate the placeholders: `npm deprecate '<package>@0.0.0' 'Placeholder, use 1.0.2 or later'` for each of the eight packages.
+5. Within 48 hours, since a trusted publisher that has never published expires, release the next patch version above the one in `release-meta.json` on `main` (1.1.1 while `main` is at 1.1.0): run `npm run release:bump -- <version>`, commit all regenerated files and merge the PR to `main`.
+6. After that version is on npm, deprecate the placeholders: `npm deprecate '<package>@0.0.0' 'Placeholder, use <version> or later'` for each of the eight packages.
 7. Set "Require two-factor authentication and disallow tokens" on each of the eight packages. Trusted publishing keeps working.
 
-To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish a `0.0.0` placeholder by hand, add the same trusted publisher (environment `release`, direct publishing allowed), release, then deprecate the placeholder.
+To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish a `0.0.0` placeholder by hand, add the same trusted publisher (environment `release`, direct publishing allowed), release within 48 hours, deprecate the placeholder, and disallow tokens as in step 7.
 
 ## Deeper Scoped Guidance
 
