@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wundergraph",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
   "author": {
     "name": "WunderGraph",
