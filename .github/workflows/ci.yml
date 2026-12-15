@@ -35,5 +35,13 @@ jobs:
         run: node tooling/check-confidentiality.mjs
       - name: Generate and verify npm v12-safe packaging
         run: node packaging/npm/generate-npm-packages.mjs
-      - name: Test npm inventory, tarball verification and checked publishing
-        run: node --test packaging/npm/packages.test.mjs scripts/npm-verify-tarballs.test.mjs scripts/npm-publish-checked.test.mjs
+      - name: Test npm inventory, tarball verification, checked publishing and release guards
+        run: >-
+          node --test packaging/npm/packages.test.mjs scripts/npm-verify-tarballs.test.mjs
+          scripts/npm-publish-checked.test.mjs scripts/release-guard.test.mjs scripts/check-release-workflow.test.mjs
+      - name: Lint GitHub workflows with actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint" -color
+      - name: Check release workflow permissions, environment and absence of npm credentials (yq)
+        run: bash scripts/check-release-workflow.sh
