@@ -37,14 +37,14 @@ node evals/runners/run-evals.mjs --help         # Multi-harness trigger & A/B tr
 
 For a stable release, run `npm run release:bump -- <X.Y.Z>`, commit all regenerated files and merge the PR to `main`. [release.yml](.github/workflows/release.yml) releases any version that is not tagged yet. The `release` job publishes the eight npm packages with npm trusted publishing: it has `id-token: write`, and npm exchanges the job's GitHub OIDC token for publish rights and adds provenance. There is no npm token, so a missing or failed publish fails the release. Never add an npm token to CI.
 
-The job tags, builds, publishes to npm, and only then runs GoReleaser to publish the GitHub Release, Homebrew and Scoop. The npm step publishes only the versions the registry is missing and retries three times. If it still fails, only the tag is public: fix the cause (usually the trusted publisher settings) and re-run the failed job. If GoReleaser's publishing fails after npm succeeded, delete the incomplete GitHub Release (never the tag) and re-run the job.
+The job tags, builds, publishes to npm, and only then runs GoReleaser to publish the GitHub Release, Homebrew and Scoop. The npm step publishes only the versions the registry is missing, in three attempts at most. If it still fails, the tag and any packages published before the failure are public, and the GitHub Release has not run yet. Fix the cause (usually the trusted publisher settings) and re-run only the failed `release` job: it publishes the missing packages, then the GitHub Release, Homebrew and Scoop. A new run would see the tag and release nothing. If GoReleaser's publishing fails after npm succeeded, delete the incomplete GitHub Release (never the tag) and re-run only the failed job.
 
 The trusted publisher trusts `release.yml` on every branch. The workflow refuses real releases off `main`, but anyone who can push a branch can change that check.
 
 ### One-time setup for the repository owner
 
 1. Merge the PR that adds trusted publishing. It keeps version 1.0.1, which is already tagged, so nothing is released.
-2. Create the eight packages by publishing 1.0.1 by hand from the v1.0.1 GitHub Release binaries. Log in to npm with 2FA and publish rights on `@wundergraph`, then paste this into a terminal. It stops at the first error, before anything is published if a binary is missing:
+2. Create the eight packages by publishing 1.0.1 by hand from the v1.0.1 GitHub Release binaries. Log in to npm with 2FA and publish rights on `@wundergraph`, then paste this into a terminal. It stops at the first error, before anything is published if a binary is missing, and skips packages already on npm, so you can paste it again after fixing an error:
 
    ```bash
    (
@@ -60,13 +60,15 @@ The trusted publisher trusts `release.yml` on every branch. The workflow refuses
      done
      node packaging/npm/generate-npm-packages.mjs --binaries-dir dist --require-binaries
      for d in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
+       name="$(node -p "require('./$d/package.json').name")"
+       if [ "$(npm view "$name@1.0.1" version 2>/dev/null || true)" = 1.0.1 ]; then echo "already on npm: $name"; continue; fi
        (cd "$d" && npm publish --access public)
      done
    )
    ```
 
 3. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, no environment, and allow direct publishing (`npm publish`) under the allowed actions. Then release 1.0.2 (`npm run release:bump -- 1.0.2`) within 48 hours, since a trusted publisher that has never published expires.
-4. Optional: after 1.0.2 is on npm, set "Require two-factor authentication and disallow tokens" on each package.
+4. After 1.0.2 is on npm, set "Require two-factor authentication and disallow tokens" on each of the eight packages. Trusted publishing keeps working.
 
 To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish its first version by hand, and add the same trusted publisher with direct publishing allowed.
 

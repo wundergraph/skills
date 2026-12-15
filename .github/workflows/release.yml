@@ -122,14 +122,14 @@ jobs:
           version: "~> v2"
           args: release --snapshot --clean --skip=homebrew,scoop
 
-      # npm goes first, so a failed npm publish leaves only the tag public and re-running this job
-      # redoes everything. This build is only for the npm packages; GoReleaser publishes after npm.
+      # npm goes before the GitHub Release, Homebrew and Scoop. After a failed npm step, re-run only
+      # this failed job: it publishes the missing npm packages, then the rest. This build only feeds npm.
       - name: Build binaries with GoReleaser (no publishing)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --clean --skip=publish
+          args: build --clean
 
       - name: Assemble and end-to-end smoke-test packed npm packages
         env:
