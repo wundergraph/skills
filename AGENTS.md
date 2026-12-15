@@ -33,6 +33,39 @@ node evals/runners/run-evals.mjs --help         # Multi-harness trigger & A/B tr
 - **CLI change:** Registered in single command registry, JSON schemas updated in `contracts/v1/`, black-box non-TTY contract tests pass (`go test ./...`), and `tooling/lint-skills.mjs` passes.
 - **Skill change:** Passes `tooling/lint-skills.mjs`, `tooling/check-confidentiality.mjs`, `tooling/generate-manifests.mjs --check`, and shows positive lift or zero regression in `evals/`.
 
+## Releasing
+
+For a stable release, run `npm run release:bump -- <X.Y.Z>`, commit all regenerated files and merge the PR to `main`. [release.yml](.github/workflows/release.yml) releases any version that is not tagged yet. The `release` job publishes the eight npm packages with npm trusted publishing: it has `id-token: write`, and npm exchanges the job's GitHub OIDC token for publish rights and adds provenance. There is no npm token, so a missing or failed publish fails the release. Never add an npm token to CI.
+
+The `release` job runs in the GitHub environment `release`, which deploys only from `main`, and the npm trusted publishers accept only that environment. So only `main` can publish, and dry runs also run only from `main`.
+
+The job tags, builds, publishes to npm, and only then runs GoReleaser to publish the GitHub Release, Homebrew and Scoop. The npm step publishes only the versions the registry is missing, in three attempts at most. If it still fails, the tag and any packages published before the failure are public, and the GitHub Release has not run yet. Fix the cause (usually the trusted publisher settings) and re-run only the failed `release` job: it publishes the missing packages, then the GitHub Release, Homebrew and Scoop. A new run would see the tag and release nothing. If GoReleaser's publishing fails after npm succeeded, delete the incomplete GitHub Release (never the tag) and re-run only the failed job.
+
+### One-time setup for the repository owner
+
+1. Before merging the PR that adds trusted publishing, create the environment `release` in the repository settings (or open it, if a workflow run already created it without protection) and set its deployment branches to "Selected branches and tags" with only `main`.
+2. Merge the PR. Running the workflow on a version that is already tagged releases nothing, so the merge releases nothing: `main` is at 1.1.0 and `v1.1.0` is tagged, as `v1.0.1` was when the PR was written.
+3. npm adds trusted publishers only to existing packages, so publish a `0.0.0` placeholder of each package: a `package.json` with only `name` and `version`. Log in to npm with 2FA and publish rights on `@wundergraph`, then paste this into a terminal (it skips placeholders already on npm, so you can paste it again after an error):
+
+   ```bash
+   (
+     set -euo pipefail
+     for name in @wundergraph/skills-cli-{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64} @wundergraph/skills-cli @wundergraph/skills; do
+       if [ "$(npm view "$name@0.0.0" version 2>/dev/null || true)" = 0.0.0 ]; then echo "already on npm: $name"; continue; fi
+       dir="$(mktemp -d)"
+       printf '{"name":"%s","version":"0.0.0"}\n' "$name" > "$dir/package.json"
+       (cd "$dir" && npm publish --access public)
+     done
+   )
+   ```
+
+4. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, environment `release`, and allow direct publishing (`npm publish`) under the allowed actions.
+5. Within 48 hours, since a trusted publisher that has never published expires, release the next patch version above the one in `release-meta.json` on `main` (1.1.1 while `main` is at 1.1.0): run `npm run release:bump -- <version>`, commit all regenerated files and merge the PR to `main`.
+6. After that version is on npm, deprecate the placeholders: `npm deprecate '<package>@0.0.0' 'Placeholder, use <version> or later'` for each of the eight packages.
+7. Set "Require two-factor authentication and disallow tokens" on each of the eight packages. Trusted publishing keeps working.
+
+To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish a `0.0.0` placeholder by hand, add the same trusted publisher (environment `release`, direct publishing allowed), release within 48 hours, deprecate the placeholder, and disallow tokens as in step 7.
+
 ## Deeper Scoped Guidance
 
 - CLI machine contract & testing rules: `cli/AGENTS.md` and `contracts/v1/`

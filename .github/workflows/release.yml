@@ -6,13 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Run full build, GoReleaser snapshot, and npm tarball smoke test without tagging or publishing"
+        description: "Run full build, GoReleaser snapshot, and npm tarball smoke test without tagging or publishing (main only: the release environment deploys only from main)"
         type: boolean
         default: false
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release-main
@@ -36,9 +35,11 @@ jobs:
           VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("release-meta.json","utf8")).version')"
           TAG="v${VERSION}"
           DRY_RUN="${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "dry_run=${DRY_RUN}" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "dry_run=${DRY_RUN}"
+          } >> "$GITHUB_OUTPUT"
 
           if [ "${DRY_RUN}" = "true" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
@@ -58,6 +59,12 @@ jobs:
     needs: plan-release
     if: ${{ needs.plan-release.outputs.should_release == 'true' }}
     runs-on: ubuntu-latest
+    # The npm trusted publisher accepts only this environment, which deploys only from main.
+    environment: release
+    permissions:
+      contents: write
+      # npm trusted publishing: npm exchanges this job's GitHub OIDC token for a publish token and adds provenance.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +75,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
 
       - name: Verify formatting, contracts, manifests, lint, and zero leaks
         run: |
@@ -109,20 +115,16 @@ jobs:
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --snapshot --clean --skip=publish,homebrew_casks,scoops
+          args: release --snapshot --clean --skip=homebrew,scoop
 
-      - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
+      # npm goes before the GitHub Release, Homebrew and Scoop. After a failed npm step, re-run only
+      # this failed job: it publishes the missing npm packages, then the rest. This build only feeds npm.
+      - name: Build binaries with GoReleaser (no publishing)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
-          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
-          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
-          SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
+          args: build --clean
 
       - name: Assemble and end-to-end smoke-test packed npm packages
         env:
@@ -149,32 +151,50 @@ jobs:
       - name: Publish npm packages (platform binaries -> CLI meta -> skills catalog)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_OIDC_ENABLED: ${{ vars.NPM_OIDC_ENABLED }}
           VERSION: ${{ needs.plan-release.outputs.version }}
         run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ] && [ "${NPM_OIDC_ENABLED:-}" != "true" ]; then
-            echo "Skipping npm publish: neither NPM_TOKEN secret nor NPM_OIDC_ENABLED=true variable is configured."
-            echo "- **npm**: skipped (configure \`NPM_TOKEN\` secret or enable npm Trusted Publishing with \`NPM_OIDC_ENABLED=true\`)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          publish_if_missing() {
-            DIR="$1"
-            PKG="$(node -p "JSON.parse(require('fs').readFileSync('${DIR}/package.json','utf8')).name")"
-            if npm view "${PKG}@${VERSION}" version >/dev/null 2>&1; then
-              echo "Already published: ${PKG}@${VERSION} (skipping)"
-              return 0
-            fi
-            (cd "$DIR" && npm publish --provenance --access public)
+          # No npm token: npm trusted publishing authenticates over OIDC, so a missing or failed
+          # publish fails the release. Only versions the registry is missing are published, so
+          # retrying, or re-running this job, is safe.
+          published=" "
+          publish_missing() {
+            for dir in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
+              PKG="$(node -p "require('./${dir}/package.json').name")" || return 1
+              # The registry can take a while to list a version this job just published.
+              case "${published}" in *" ${PKG} "*) continue ;; esac
+              if [ "$(npm view "${PKG}@${VERSION}" version 2>/dev/null)" = "${VERSION}" ]; then
+                echo "Already published: ${PKG}@${VERSION}"
+                continue
+              fi
+              (cd "${dir}" && npm publish --access public) || return 1
+              published="${published}${PKG} "
+            done
           }
-
-          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 win32-arm64; do
-            publish_if_missing "packaging/npm/dist/${pkg}"
+          for attempt in 1 2 3; do
+            if publish_missing; then
+              echo "- **npm**: \`@wundergraph/skills@${VERSION}\`, \`@wundergraph/skills-cli@${VERSION}\` and 6 platform binary packages are on npm" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "::warning::npm publish attempt ${attempt} failed, retrying in 20s"
+              sleep 20
+            fi
           done
-          publish_if_missing "packaging/npm/dist/cli"
-          publish_if_missing "."
-          echo "- **npm**: published \`@wundergraph/skills@${VERSION}\`, \`@wundergraph/skills-cli@${VERSION}\`, and 6 platform binary packages" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::npm publish still failing after 3 attempts" >&2
+          exit 1
+
+      - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
+          SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
 
       - name: Publish summary
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
