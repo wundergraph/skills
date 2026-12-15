@@ -37,29 +37,38 @@ node evals/runners/run-evals.mjs --help         # Multi-harness trigger & A/B tr
 
 For a stable release, run `npm run release:bump -- <X.Y.Z>`, commit all regenerated files and merge the PR to `main`. [release.yml](.github/workflows/release.yml) releases any version that is not tagged yet. The `release` job publishes the eight npm packages with npm trusted publishing: it has `id-token: write`, and npm exchanges the job's GitHub OIDC token for publish rights and adds provenance. There is no npm token, so a missing or failed publish fails the release. Never add an npm token to CI.
 
-The publish step publishes only the versions the registry is missing, and retries three times. If it still fails, fix the cause (usually the trusted publisher settings on npmjs.com) and re-run the failed `release` job. The re-run reuses the tag and the GitHub Release and publishes only the missing packages. Never delete the tag.
+The job tags, builds, publishes to npm, and only then runs GoReleaser to publish the GitHub Release, Homebrew and Scoop. The npm step publishes only the versions the registry is missing and retries three times. If it still fails, only the tag is public: fix the cause (usually the trusted publisher settings) and re-run the failed job. If GoReleaser's publishing fails after npm succeeded, delete the incomplete GitHub Release (never the tag) and re-run the job.
+
+The trusted publisher trusts `release.yml` on every branch. The workflow refuses real releases off `main`, but anyone who can push a branch can change that check.
 
 ### One-time setup for the repository owner
 
 1. Merge the PR that adds trusted publishing. It keeps version 1.0.1, which is already tagged, so nothing is released.
-2. Create the eight packages by publishing 1.0.1 by hand, logged in to npm with 2FA and publish rights on `@wundergraph`, from a checkout of tag `v1.0.1`:
+2. Create the eight packages by publishing 1.0.1 by hand from the v1.0.1 GitHub Release binaries. Log in to npm with 2FA and publish rights on `@wundergraph`, then paste this into a terminal. It stops at the first error, before anything is published if a binary is missing:
 
    ```bash
-   gh release download v1.0.1 -D /tmp/wg-1.0.1 -p 'wg-skills_1.0.1_*.tar.gz' -p 'wg-skills_1.0.1_*.zip'
-   for f in /tmp/wg-1.0.1/wg-skills_1.0.1_*; do
-     d="dist/$(basename "$f" | sed -E 's/^wg-skills_1\.0\.1_//; s/\.(tar\.gz|zip)$//')"
-     mkdir -p "$d" && case "$f" in *.zip) unzip -qo "$f" -d "$d" ;; *) tar -xzf "$f" -C "$d" ;; esac
-   done
-   node packaging/npm/generate-npm-packages.mjs --binaries-dir dist --require-binaries
-   for d in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
-     (cd "$d" && npm publish --access public)
-   done
+   (
+     set -euo pipefail
+     tmp="$(mktemp -d)"
+     git clone --quiet --depth 1 --branch v1.0.1 https://github.com/wundergraph/skills.git "$tmp/repo"
+     gh release download v1.0.1 --repo wundergraph/skills -D "$tmp/archives" -p 'wg-skills_1.0.1_*.tar.gz' -p 'wg-skills_1.0.1_*.zip'
+     cd "$tmp/repo"
+     for f in "$tmp"/archives/*; do
+       d="dist/$(basename "$f" | sed -E 's/^wg-skills_1\.0\.1_//; s/\.(tar\.gz|zip)$//')"
+       mkdir -p "$d"
+       case "$f" in *.zip) unzip -q "$f" -d "$d" ;; *) tar -xzf "$f" -C "$d" ;; esac
+     done
+     node packaging/npm/generate-npm-packages.mjs --binaries-dir dist --require-binaries
+     for d in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
+       (cd "$d" && npm publish --access public)
+     done
+   )
    ```
 
-3. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, no environment. Then release 1.0.2 within 48 hours (`npm run release:bump -- 1.0.2`), since an unused trusted publisher expires.
+3. On npmjs.com, add a trusted publisher to each of the eight packages: GitHub Actions, organization `wundergraph`, repository `skills`, workflow `release.yml`, no environment, and allow direct publishing (`npm publish`) under the allowed actions. Then release 1.0.2 (`npm run release:bump -- 1.0.2`) within 48 hours, since a trusted publisher that has never published expires.
 4. Optional: after 1.0.2 is on npm, set "Require two-factor authentication and disallow tokens" on each package.
 
-To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish its first version by hand, and add the same trusted publisher.
+To add an npm package, add it to `packaging/npm/generate-npm-packages.mjs` and to the publish step in `release.yml`, publish its first version by hand, and add the same trusted publisher with direct publishing allowed.
 
 ## Deeper Scoped Guidance
 

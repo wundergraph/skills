@@ -41,7 +41,8 @@ jobs:
             echo "dry_run=${DRY_RUN}"
           } >> "$GITHUB_OUTPUT"
 
-          # npm trusts this workflow from any ref, so real releases run only from main.
+          # Stops a real release from a branch by mistake. It is no security boundary: npm trusts
+          # release.yml on every ref, so anyone who can push a branch can change this check.
           if [ "${DRY_RUN}" != "true" ] && [ "${GITHUB_REF}" != "refs/heads/main" ]; then
             echo "::error::Real releases run only from refs/heads/main, not ${GITHUB_REF}. Dispatch with dry_run on other refs." >&2
             exit 1
@@ -121,31 +122,14 @@ jobs:
           version: "~> v2"
           args: release --snapshot --clean --skip=homebrew,scoop
 
-      # Re-running this job after a failed npm publish: the GitHub Release exists already, so only build.
-      - name: Check whether the GitHub Release already exists
-        id: existing
-        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.plan-release.outputs.tag }}
-        run: |
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            echo "GitHub Release ${TAG} exists; building without publishing to GitHub, Homebrew or Scoop."
-            echo "goreleaser_skip=--skip=publish" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
+      # npm goes first, so a failed npm publish leaves only the tag public and re-running this job
+      # redoes everything. This build is only for the npm packages; GoReleaser publishes after npm.
+      - name: Build binaries with GoReleaser (no publishing)
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --clean ${{ steps.existing.outputs.goreleaser_skip }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
-          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
-          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
-          SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
+          args: release --clean --skip=publish
 
       - name: Assemble and end-to-end smoke-test packed npm packages
         env:
@@ -177,14 +161,18 @@ jobs:
           # No npm token: npm trusted publishing authenticates over OIDC, so a missing or failed
           # publish fails the release. Only versions the registry is missing are published, so
           # retrying, or re-running this job, is safe.
+          published=" "
           publish_missing() {
             for dir in packaging/npm/dist/{darwin-arm64,darwin-x64,linux-x64,linux-arm64,win32-x64,win32-arm64,cli} .; do
               PKG="$(node -p "require('./${dir}/package.json').name")" || return 1
+              # The registry can take a while to list a version this job just published.
+              case "${published}" in *" ${PKG} "*) continue ;; esac
               if [ "$(npm view "${PKG}@${VERSION}" version 2>/dev/null)" = "${VERSION}" ]; then
                 echo "Already published: ${PKG}@${VERSION}"
                 continue
               fi
               (cd "${dir}" && npm publish --access public) || return 1
+              published="${published}${PKG} "
             done
           }
           for attempt in 1 2 3; do
@@ -199,6 +187,19 @@ jobs:
           done
           echo "::error::npm publish still failing after 3 attempts" >&2
           exit 1
+
+      - name: Run GoReleaser (GitHub Release, checksums, SBOMs, Homebrew, Scoop)
+        if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
+          SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
 
       - name: Publish summary
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
