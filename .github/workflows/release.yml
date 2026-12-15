@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Run full build, GoReleaser snapshot, and npm tarball smoke test without tagging or publishing"
+        description: "Run full build, GoReleaser snapshot, and npm tarball smoke test without tagging or publishing (main only: the release environment deploys only from main)"
         type: boolean
         default: false
 
@@ -41,13 +41,6 @@ jobs:
             echo "dry_run=${DRY_RUN}"
           } >> "$GITHUB_OUTPUT"
 
-          # Stops a real release from a branch by mistake. It is no security boundary: npm trusts
-          # release.yml on every ref, so anyone who can push a branch can change this check.
-          if [ "${DRY_RUN}" != "true" ] && [ "${GITHUB_REF}" != "refs/heads/main" ]; then
-            echo "::error::Real releases run only from refs/heads/main, not ${GITHUB_REF}. Dispatch with dry_run on other refs." >&2
-            exit 1
-          fi
-
           if [ "${DRY_RUN}" = "true" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
             echo "Dry-run requested for ${TAG}; will run full build + smoke tests without publishing." >> "$GITHUB_STEP_SUMMARY"
@@ -66,6 +59,8 @@ jobs:
     needs: plan-release
     if: ${{ needs.plan-release.outputs.should_release == 'true' }}
     runs-on: ubuntu-latest
+    # The npm trusted publisher accepts only this environment, which deploys only from main.
+    environment: release
     permissions:
       contents: write
       # npm trusted publishing: npm exchanges this job's GitHub OIDC token for a publish token and adds provenance.
