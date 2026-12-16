@@ -135,6 +135,26 @@ var Catalog = map[string]Explanation{
 			"Run `wg-skills skills list --json` to view available skills and their 1-hop references.",
 		},
 	},
+	"SKILL_DIGEST_MISMATCH": {
+		Code:     "SKILL_DIGEST_MISMATCH",
+		ExitCode: 3,
+		Category: "security",
+		Summary:  "A downloaded skill archive failed SHA-256 verification against the published discovery index.",
+		Remediation: []string{
+			"Do not bypass digest verification; retry once to rule out a truncated download.",
+			"Verify `WG_SKILLS_INDEX_URL` points to an official WunderGraph release mirror.",
+		},
+	},
+	"NETWORK_UNAVAILABLE": {
+		Code:     "NETWORK_UNAVAILABLE",
+		ExitCode: 6,
+		Category: "network",
+		Summary:  "A network request failed or was skipped because offline/sandbox mode is active.",
+		Remediation: []string{
+			"All local GraphQL validation, composition, and embedded `skills sync` commands work offline.",
+			"Retry when network access is available, or disable remote checks with `WG_NO_AUTO_UPDATE=1`.",
+		},
+	},
 }
 
 func Lookup(code string) (Explanation, bool) {

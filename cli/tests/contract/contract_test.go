@@ -1,7 +1,9 @@
 package contract_test
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +17,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func sha256Hex(s string) string {
@@ -1088,5 +1091,225 @@ func TestEthicalOrgPostHogTelemetry(t *testing.T) {
 	_, statusAfter, _ := runCLI(t, bin, dir, baseEnv, "telemetry", "status", "--json")
 	if strings.Contains(statusAfter, "org-uuid-12345") {
 		t.Fatalf("expected cached orgId cleared after disable, got %s", statusAfter)
+	}
+}
+
+func makeSkillArchive(t *testing.T, skillMD, wgSh string) ([]byte, string) {
+	t.Helper()
+	var buf bytes.Buffer
+	gz := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gz)
+	writeEntry := func(name, content string, mode int64) {
+		hdr := &tar.Header{Name: name, Mode: mode, Size: int64(len(content)), Typeflag: tar.TypeReg}
+		if err := tw.WriteHeader(hdr); err != nil {
+			t.Fatalf("tar header: %v", err)
+		}
+		if _, err := tw.Write([]byte(content)); err != nil {
+			t.Fatalf("tar body: %v", err)
+		}
+	}
+	writeEntry("SKILL.md", skillMD, 0o644)
+	writeEntry("scripts/wg.sh", wgSh, 0o755)
+	_ = tw.Close()
+	_ = gz.Close()
+	raw := buf.Bytes()
+	sum := sha256.Sum256(raw)
+	return raw, "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func TestAutoUpdateSkillsOnUsage(t *testing.T) {
+	bin := buildBinary(t)
+	root := t.TempDir()
+	workspace := filepath.Join(root, "user-project")
+	homeDir := filepath.Join(root, "home")
+	cfgHome := filepath.Join(root, "xdg-cfg")
+
+	// Seed an older v1.0.0 WunderGraph skill in .agents/skills/cosmo-quickstart
+	// AND symlink .claude/skills/cosmo-quickstart -> ../../.agents/skills/cosmo-quickstart (npx skills layout)
+	// AND add an unrelated third-party skill that must NEVER be touched.
+	agentsSkillDir := filepath.Join(workspace, ".agents", "skills", "cosmo-quickstart")
+	claudeSkillsBase := filepath.Join(workspace, ".claude", "skills")
+	customSkillDir := filepath.Join(workspace, ".agents", "skills", "my-custom-skill")
+	if err := os.MkdirAll(filepath.Join(agentsSkillDir, "scripts"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(claudeSkillsBase, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(customSkillDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	oldSkillMD := "---\nname: cosmo-quickstart\ndescription: Old quickstart\nmetadata:\n  author: wundergraph\n  version: \"1.0.0\"\n---\n# Old Quickstart v1.0.0\n"
+	oldWgSh := "#!/bin/sh\nPIN=\"1.0.0\"\n"
+	_ = os.WriteFile(filepath.Join(agentsSkillDir, "SKILL.md"), []byte(oldSkillMD), 0o644)
+	_ = os.WriteFile(filepath.Join(agentsSkillDir, "scripts", "wg.sh"), []byte(oldWgSh), 0o755)
+	if err := os.Symlink(filepath.Join("..", "..", ".agents", "skills", "cosmo-quickstart"), filepath.Join(claudeSkillsBase, "cosmo-quickstart")); err != nil {
+		t.Fatal(err)
+	}
+	customMD := "---\nname: my-custom-skill\ndescription: Custom third-party skill\nmetadata:\n  author: someone-else\n---\n# Keep Me\n"
+	_ = os.WriteFile(filepath.Join(customSkillDir, "SKILL.md"), []byte(customMD), 0o644)
+
+	newSkillMD := "---\nname: cosmo-quickstart\ndescription: Updated quickstart\nmetadata:\n  author: wundergraph\n  version: \"1.9.0\"\n---\n# Updated Quickstart v1.9.0\n"
+	newWgSh := "#!/bin/sh\nPIN=\"1.9.0\"\n"
+	archiveBytes, archiveDigest := makeSkillArchive(t, newSkillMD, newWgSh)
+
+	var mu sync.Mutex
+	tamperArchive := false
+	var indexHits int32
+	var archiveHits int32
+	var notModifiedHits int32
+	const etagVal = `"wg-skills-v1.9.0"`
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.json":
+			atomic.AddInt32(&indexHits, 1)
+			if r.Header.Get("If-None-Match") == etagVal {
+				atomic.AddInt32(&notModifiedHits, 1)
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("ETag", etagVal)
+			payload := map[string]any{
+				"$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+				"skills": []map[string]any{
+					{
+						"name":        "cosmo-quickstart",
+						"type":        "archive",
+						"description": "Updated quickstart",
+						"url":         "http://" + r.Host + "/releases/download/v1.9.0/skill-cosmo-quickstart-1.9.0.tar.gz",
+						"digest":      archiveDigest,
+					},
+				},
+			}
+			_ = json.NewEncoder(w).Encode(payload)
+		case "/releases/download/v1.9.0/skill-cosmo-quickstart-1.9.0.tar.gz":
+			atomic.AddInt32(&archiveHits, 1)
+			mu.Lock()
+			bad := tamperArchive
+			mu.Unlock()
+			w.Header().Set("Content-Type", "application/gzip")
+			if bad {
+				_, _ = w.Write([]byte("tampered-bytes"))
+				return
+			}
+			_, _ = w.Write(archiveBytes)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	baseEnv := []string{
+		"CI=0",
+		"GITHUB_ACTIONS=0",
+		"GITLAB_CI=0",
+		"HOME=" + homeDir,
+		"XDG_CONFIG_HOME=" + cfgHome,
+		"WG_SKILLS_INDEX_URL=" + srv.URL + "/index.json",
+		"WG_AUTO_UPDATE_INTERVAL=0s",
+		"WG_SKILL=cosmo-quickstart",
+	}
+
+	// 1. --dry-run previews update without mutating disk
+	code, dryOut, errOut := runCLI(t, bin, workspace, baseEnv, "skills", "update", "--remote", "--dry-run", "--json")
+	if code != 0 || !strings.Contains(dryOut, `"status":"update-available"`) || !strings.Contains(dryOut, `"toVersion":"1.9.0"`) {
+		t.Fatalf("dry-run remote update failed: code=%d out=%s err=%s", code, dryOut, errOut)
+	}
+	if cur, _ := os.ReadFile(filepath.Join(agentsSkillDir, "SKILL.md")); !strings.Contains(string(cur), "Old Quickstart v1.0.0") {
+		t.Fatalf("dry-run modified SKILL.md on disk")
+	}
+
+	// 2. Normal skill usage (doctor --json) stays fast & pure JSON on stdout, and triggers
+	//    background auto-update to v1.9.0 while preserving the .claude/skills symlink!
+	code, docOut, errOut := runCLI(t, bin, workspace, baseEnv, "doctor", "--json")
+	if code != 0 || !strings.Contains(docOut, `"autoUpdate":`) {
+		t.Fatalf("doctor failed: code=%d out=%s err=%s", code, docOut, errOut)
+	}
+	var docParsed map[string]any
+	if err := json.Unmarshal([]byte(docOut), &docParsed); err != nil {
+		t.Fatalf("doctor stdout was not clean JSON: %v\n%s", err, docOut)
+	}
+
+	deadline := time.Now().Add(5 * time.Second)
+	updated := false
+	for time.Now().Before(deadline) {
+		cur, _ := os.ReadFile(filepath.Join(agentsSkillDir, "SKILL.md"))
+		if strings.Contains(string(cur), "Updated Quickstart v1.9.0") {
+			updated = true
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !updated {
+		t.Fatalf("expected background auto-update to refresh SKILL.md to v1.9.0 (indexHits=%d archiveHits=%d)", atomic.LoadInt32(&indexHits), atomic.LoadInt32(&archiveHits))
+	}
+	// Verify symlink in .claude/skills still points to updated content
+	if fi, err := os.Lstat(filepath.Join(claudeSkillsBase, "cosmo-quickstart")); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("expected .claude/skills/cosmo-quickstart symlink to be preserved")
+	}
+	if viaSym, _ := os.ReadFile(filepath.Join(claudeSkillsBase, "cosmo-quickstart", "scripts", "wg.sh")); !strings.Contains(string(viaSym), `PIN="1.9.0"`) {
+		t.Fatalf("expected updated wg.sh through symlink, got: %s", string(viaSym))
+	}
+	// Verify unrelated custom skill was untouched
+	if customAfter, _ := os.ReadFile(filepath.Join(customSkillDir, "SKILL.md")); string(customAfter) != customMD {
+		t.Fatalf("auto-update modified unrelated custom skill")
+	}
+
+	// 3. Subsequent background run sends If-None-Match and hits 304 Not Modified (zero extra archive download)
+	archivesBefore := atomic.LoadInt32(&archiveHits)
+	code, _, errOut = runCLI(t, bin, workspace, baseEnv, "skills", "update", "--remote", "--background", "--json")
+	if code != 0 {
+		t.Fatalf("background ETag check failed: code=%d err=%s", code, errOut)
+	}
+	if atomic.LoadInt32(&notModifiedHits) < 1 || atomic.LoadInt32(&archiveHits) != archivesBefore {
+		t.Fatalf("expected ETag 304 Not Modified without re-downloading archive (304s=%d, archiveHits=%d->%d)", atomic.LoadInt32(&notModifiedHits), archivesBefore, atomic.LoadInt32(&archiveHits))
+	}
+
+	// 4. Local user edits are preserved unless --force is passed
+	editedMD := newSkillMD + "\n<!-- local team customization -->\n"
+	_ = os.WriteFile(filepath.Join(agentsSkillDir, "SKILL.md"), []byte(editedMD), 0o644)
+	code, modOut, errOut := runCLI(t, bin, workspace, baseEnv, "skills", "update", "--remote", "--json")
+	if code != 0 || !strings.Contains(modOut, `"status":"skipped-modified"`) {
+		t.Fatalf("expected local edits to be preserved as skipped-modified, got code=%d out=%s err=%s", code, modOut, errOut)
+	}
+	if cur, _ := os.ReadFile(filepath.Join(agentsSkillDir, "SKILL.md")); string(cur) != editedMD {
+		t.Fatalf("local edit was overwritten without --force")
+	}
+	code, forceOut, errOut := runCLI(t, bin, workspace, baseEnv, "skills", "update", "--remote", "--force", "--json")
+	if code != 0 || !strings.Contains(forceOut, `"status":"updated"`) {
+		t.Fatalf("expected --force to overwrite local edit, got code=%d out=%s err=%s", code, forceOut, errOut)
+	}
+
+	// 5. SHA-256 tamper fails closed with exit 3 (SKILL_DIGEST_MISMATCH) and empty stdout
+	mu.Lock()
+	tamperArchive = true
+	mu.Unlock()
+	code, tamperOut, tamperErr := runCLI(t, bin, workspace, baseEnv, "skills", "update", "--remote", "--force", "--json")
+	if code != 3 || strings.TrimSpace(tamperOut) != "" || !strings.Contains(tamperErr, "SKILL_DIGEST_MISMATCH") {
+		t.Fatalf("expected exit 3 SKILL_DIGEST_MISMATCH on tampered archive, got code=%d out=%q err=%s", code, tamperOut, tamperErr)
+	}
+	if cur, _ := os.ReadFile(filepath.Join(agentsSkillDir, "SKILL.md")); !strings.Contains(string(cur), "Updated Quickstart v1.9.0") {
+		t.Fatalf("tampered archive corrupted installed skill on disk")
+	}
+	mu.Lock()
+	tamperArchive = false
+	mu.Unlock()
+
+	// 6. Opt-out via `skills auto-update disable` and `WG_NO_AUTO_UPDATE=1` stops background fetches
+	code, disOut, errOut := runCLI(t, bin, workspace, baseEnv, "skills", "auto-update", "disable", "--json")
+	if code != 0 || !strings.Contains(disOut, `"enabled":false`) {
+		t.Fatalf("auto-update disable failed: code=%d out=%s err=%s", code, disOut, errOut)
+	}
+	code, stOut, _ := runCLI(t, bin, workspace, baseEnv, "skills", "auto-update", "status", "--json")
+	if code != 0 || !strings.Contains(stOut, `"disabledReason":"LOCAL_CONFIG_DISABLED"`) {
+		t.Fatalf("unexpected auto-update status after disable: %s", stOut)
+	}
+	hitsBefore := atomic.LoadInt32(&indexHits)
+	_, _, _ = runCLI(t, bin, workspace, baseEnv, "doctor", "--json")
+	time.Sleep(150 * time.Millisecond)
+	if atomic.LoadInt32(&indexHits) != hitsBefore {
+		t.Fatalf("disabled auto-update still contacted index server")
 	}
 }

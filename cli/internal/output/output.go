@@ -254,6 +254,17 @@ func NewAuthError(code, msg, hint string, suggested ...string) *CLIError {
 	}
 }
 
+func NewNetworkError(code, msg, hint string, suggested ...string) *CLIError {
+	return &CLIError{
+		ExitCode:         exitcodes.Transient,
+		Code:             code,
+		Message:          security.RedactSecrets(msg),
+		Retryable:        true,
+		Hint:             security.RedactSecrets(hint),
+		SuggestedCommand: suggested,
+	}
+}
+
 type Responder struct {
 	Stdout io.Writer
 	Stderr io.Writer

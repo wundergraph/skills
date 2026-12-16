@@ -15,4 +15,4 @@ for DIR in $PATH; do
 done
 IFS="$OLD_IFS"
 export npm_config_cache="${npm_config_cache:-${TMPDIR:-/tmp}/wg-npm-cache}"
-exec npx -y "@wundergraph/skills-cli@1.1.2" "$@"
+exec npx -y "@wundergraph/skills-cli@1.2.0" "$@"

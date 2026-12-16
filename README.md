@@ -59,8 +59,24 @@ Built as a static Go binary (`CGO_ENABLED=0`) on `github.com/wundergraph/graphql
 - `wg-skills commands --json` & `wg-skills schema <cmd> --json` — offline JSON Schema introspection
 - `wg-skills explain <ERROR_CODE>` — structured remediation guides
 - `wg-skills skills get --name <skill>` & `wg-skills skills sync` — zero version skew between binary and skills
+- Automatic, SHA-256-verified background skill updates on usage — see [Automatic Skill Updates](#automatic-skill-updates) below
 - Semantic exit codes (`0` OK, `1` internal, `2` usage, `3` validation findings, `4` auth, `5` conflict, `6` transient)
 - Zero-PII, opt-out telemetry with Cosmo Cloud org-level PostHog group attribution (`cosmo_organization`) — see [Telemetry & Privacy](#telemetry--privacy) below.
+
+## Automatic Skill Updates
+
+When a user or AI agent runs any skill via `wg-skills` (or `scripts/wg.sh`), `wg-skills` keeps installed WunderGraph skills up to date automatically **without adding latency or breaking offline sandboxes**:
+
+- **Zero hot-path latency:** Foreground CLI commands stay 100% offline (`< 20ms`). At most once every 6 hours (with ETag `304 Not Modified` caching), `wg-skills` spawns a detached background updater (`wg-skills skills update --remote --background`).
+- **Cryptographically verified & atomic:** Fetches the published Agent Skills Discovery v0.2.0 `index.json` from GitHub Releases, verifies every skill `.tar.gz` archive's **SHA-256 digest** before extraction, rejects tar traversal/symlinks, and swaps files atomically while preserving harness symlinks (e.g., `.claude/skills -> .agents/skills`).
+- **Safe boundaries:** Updates only installed WunderGraph skills (`author: wundergraph`) across standard workspace and user-global skill directories (`.agents/skills`, `.claude/skills`, `.cursor/skills`, `.codex/skills`, `.gemini/skills`). Never touches third-party skills, `node_modules/`, marketplace plugin caches, or locally edited skills (unless `--force` is passed). Automatically disabled in CI (`CI=true`) and network-disabled sandboxes.
+- **Inspect, preview, or opt out:**
+  ```bash
+  wg-skills skills auto-update status --json        # show last check, latest remote version, installed locations
+  wg-skills skills update --remote --dry-run --json # preview remote updates without modifying files
+  wg-skills skills update --remote --json           # update all installed WunderGraph skills immediately
+  wg-skills skills auto-update disable --json       # persistent opt-out (or set WG_NO_AUTO_UPDATE=1 / WG_OFFLINE=1)
+  ```
 
 ## Telemetry & Privacy
 

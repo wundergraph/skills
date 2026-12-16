@@ -154,6 +154,7 @@ var GlobalFlags = []FlagSpec{
 type Registry struct {
 	Version  string
 	Commands map[string]*CommandSpec
+	LastCwd  string
 }
 
 func New(version string) *Registry {
@@ -258,6 +259,7 @@ func (r *Registry) ParseAndRun(argv []string, stdout, stderr io.Writer, stdin io
 		return cmd.Path, resp.WriteError(err), code
 	}
 
+	r.LastCwd = ctx.Cwd
 	resp.Format = ctx.Format
 	resp.Fields = ctx.Fields
 	if !ctx.DryRun {

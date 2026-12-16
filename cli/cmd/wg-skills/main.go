@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -25,6 +26,7 @@ import (
 	"github.com/wundergraph/skills/cli/internal/registry"
 	"github.com/wundergraph/skills/cli/internal/security"
 	"github.com/wundergraph/skills/cli/internal/telemetry"
+	"github.com/wundergraph/skills/cli/internal/updater"
 )
 
 // Version is stamped via -ldflags at release time.
@@ -37,6 +39,7 @@ func main() {
 	caller := output.DetectCaller()
 	if cmdPath != "" && !strings.HasPrefix(cmdPath, "telemetry ") {
 		telemetry.Record(os.Stderr, Version, cmdPath, caller, code, errCode, time.Since(start))
+		updater.MaybeAutoUpdate(os.Stderr, Version, reg.LastCwd, cmdPath, caller)
 	}
 	os.Exit(code)
 }
@@ -148,16 +151,26 @@ func buildRegistry() *registry.Registry {
 			embedded, _ := cosmo.ListEmbeddedSkills(wundergraphskills.SkillsFS)
 			agentsInstalled := countInstalledSkills(filepath.Join(ctx.Cwd, ".agents", "skills"))
 			claudeInstalled := countInstalledSkills(filepath.Join(ctx.Cwd, ".claude", "skills"))
+			autoStatus := updater.Status(Version, ctx.Cwd)
 			return &registry.Result{Data: map[string]any{
-				"cliVersion":        Version,
-				"schemaVersion":     output.SchemaVersion,
-				"caller":            ctx.Caller,
-				"cwd":               ctx.Cwd,
-				"cwdWritable":       cwdWritable,
-				"homeWritable":      homeWritable,
-				"tmpWritable":       tmpWritable,
-				"offlineMode":       os.Getenv("WG_OFFLINE") == "1" || os.Getenv("CODEX_SANDBOX_NETWORK_DISABLED") != "",
-				"telemetryOptOut":   telemetry.OptOutReason(),
+				"cliVersion":      Version,
+				"schemaVersion":   output.SchemaVersion,
+				"caller":          ctx.Caller,
+				"cwd":             ctx.Cwd,
+				"cwdWritable":     cwdWritable,
+				"homeWritable":    homeWritable,
+				"tmpWritable":     tmpWritable,
+				"offlineMode":     os.Getenv("WG_OFFLINE") == "1" || os.Getenv("CODEX_SANDBOX_NETWORK_DISABLED") != "",
+				"telemetryOptOut": telemetry.OptOutReason(),
+				"autoUpdate": map[string]any{
+					"enabled":             autoStatus.Enabled,
+					"disabledReason":      autoStatus.DisabledReason,
+					"lastCheckAt":         autoStatus.LastCheckAt,
+					"latestRemoteVersion": autoStatus.LatestRemoteVersion,
+					"lastUpdatedVersion":  autoStatus.LastUpdatedVersion,
+					"cliUpdateAvailable":  autoStatus.CLIUpdateAvailable,
+					"installedLocations":  len(autoStatus.InstalledLocations),
+				},
 				"embeddedSkills":    len(embedded),
 				"workspaceSkills":   map[string]int{".agents/skills": agentsInstalled, ".claude/skills": claudeInstalled},
 				"credentialsStatus": map[string]bool{"COSMO_API_KEY": os.Getenv("COSMO_API_KEY") != "", "WG_API_KEY": os.Getenv("WG_API_KEY") != ""},
@@ -362,34 +375,152 @@ func buildRegistry() *registry.Registry {
 		},
 	})
 
-	// 12. skills sync / update
-	syncHandler := func(ctx *registry.Context) (*registry.Result, error) {
-		targets := resolveAgentTargets(ctx.String("agent"))
-		files, err := cosmo.SyncEmbeddedSkills(wundergraphskills.SkillsFS, ctx.Cwd, targets, ctx.DryRun)
-		if err != nil {
-			return nil, err
-		}
-		dr := ctx.DryRun
-		cnt := len(files)
-		return &registry.Result{
-			Data: map[string]any{"version": Version, "targets": targets, "files": files, "dryRun": ctx.DryRun},
-			Meta: &output.Meta{Count: &cnt, DryRun: &dr},
-		}, nil
-	}
-	for _, p := range []string{"skills sync", "skills update"} {
-		r.Register(&registry.CommandSpec{
-			Path:        p,
-			Summary:     "Sync embedded version-locked skills into .agents/skills/ and .claude/skills/",
-			SideEffect:  registry.SideEffectMutating,
-			SupportsDry: true,
-			Flags: []registry.FlagSpec{
-				{Name: "agent", Type: "string", Default: "all", Description: "Target directories: all, agents, or claude"},
-			},
-			ExitCodes: []int{exitcodes.OK, exitcodes.Usage},
-			Example:   "wg-skills " + p + " --dry-run --json",
-			Handler:   syncHandler,
-		})
-	}
+	// 12a. skills sync (offline embedded skill sync)
+	r.Register(&registry.CommandSpec{
+		Path:        "skills sync",
+		Summary:     "Sync embedded version-locked skills into .agents/skills/ and .claude/skills/",
+		SideEffect:  registry.SideEffectMutating,
+		SupportsDry: true,
+		Flags: []registry.FlagSpec{
+			{Name: "agent", Type: "string", Default: "all", Description: "Target directories: all, agents, or claude"},
+		},
+		ExitCodes: []int{exitcodes.OK, exitcodes.Usage},
+		Example:   "wg-skills skills sync --dry-run --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			targets := resolveAgentTargets(ctx.String("agent"))
+			files, err := cosmo.SyncEmbeddedSkills(wundergraphskills.SkillsFS, ctx.Cwd, targets, ctx.DryRun)
+			if err != nil {
+				return nil, err
+			}
+			dr := ctx.DryRun
+			cnt := len(files)
+			return &registry.Result{
+				Data: map[string]any{"version": Version, "targets": targets, "files": files, "dryRun": ctx.DryRun},
+				Meta: &output.Meta{Count: &cnt, DryRun: &dr},
+			}, nil
+		},
+	})
+
+	// 12b. skills update (offline embedded sync OR --remote SHA-256-verified release updater)
+	r.Register(&registry.CommandSpec{
+		Path:        "skills update",
+		Summary:     "Update installed WunderGraph skills from embedded assets or latest SHA-256-verified GitHub Release (--remote)",
+		SideEffect:  registry.SideEffectMutating,
+		SupportsDry: true,
+		Flags: []registry.FlagSpec{
+			{Name: "agent", Type: "string", Default: "all", Description: "Target directories for embedded sync: all, agents, or claude"},
+			{Name: "remote", Type: "bool", Default: false, Description: "Fetch latest SHA-256-verified skills from GitHub Releases and update all installed locations"},
+			{Name: "scope", Type: "string", Default: "all", Description: "Scope for --remote discovery: all, workspace, or global"},
+			{Name: "skill", Type: "string", Default: "", Description: "Restrict --remote update to a single skill name"},
+			{Name: "check", Type: "bool", Default: false, Description: "Check whether remote updates are available without modifying files (implies --remote)"},
+			{Name: "force", Type: "bool", Default: false, Description: "Overwrite locally modified skills during --remote update"},
+			{Name: "background", Type: "bool", Default: false, Description: "Internal flag for detached non-blocking auto-update runs"},
+		},
+		ExitCodes: []int{exitcodes.OK, exitcodes.Usage, exitcodes.Validation, exitcodes.Transient},
+		Example:   "wg-skills skills update --remote --dry-run --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			if ctx.Bool("remote") || ctx.Bool("check") {
+				scope := strings.ToLower(strings.TrimSpace(ctx.String("scope")))
+				if scope == "" {
+					scope = "all"
+				}
+				if scope != "all" && scope != "workspace" && scope != "global" {
+					return nil, output.NewUsageError("INVALID_SCOPE", fmt.Sprintf("Invalid --scope %q.", scope), "Pass --scope all, workspace, or global.")
+				}
+				bg := ctx.Bool("background")
+				timeout := 20 * time.Second
+				if bg {
+					timeout = 12 * time.Second
+				}
+				rctx, cancel := context.WithTimeout(context.Background(), timeout)
+				defer cancel()
+				rep, err := updater.RemoteUpdate(rctx, Version, updater.UpdateOptions{
+					Cwd:         ctx.Cwd,
+					Scope:       scope,
+					SkillFilter: strings.TrimSpace(ctx.String("skill")),
+					Force:       ctx.Bool("force"),
+					DryRun:      ctx.DryRun,
+					CheckOnly:   ctx.Bool("check"),
+					Background:  bg,
+				})
+				if err != nil {
+					if bg {
+						return &registry.Result{Data: rep}, nil
+					}
+					if errors.Is(err, updater.ErrDigestMismatch) {
+						return nil, output.NewValidationError("SKILL_DIGEST_MISMATCH", err.Error(), nil, "Refusing unverified skill archive. Retry once or verify WG_SKILLS_INDEX_URL.")
+					}
+					return nil, output.NewNetworkError("NETWORK_UNAVAILABLE", err.Error(), "Check network connectivity or run `wg-skills skills sync` for offline embedded skills.", "wg-skills", "skills", "sync")
+				}
+				dr := ctx.DryRun || ctx.Bool("check")
+				cnt := len(rep.Items)
+				return &registry.Result{
+					Data: rep,
+					Meta: &output.Meta{Count: &cnt, DryRun: &dr},
+				}, nil
+			}
+
+			targets := resolveAgentTargets(ctx.String("agent"))
+			files, err := cosmo.SyncEmbeddedSkills(wundergraphskills.SkillsFS, ctx.Cwd, targets, ctx.DryRun)
+			if err != nil {
+				return nil, err
+			}
+			dr := ctx.DryRun
+			cnt := len(files)
+			return &registry.Result{
+				Data: map[string]any{"version": Version, "targets": targets, "files": files, "dryRun": ctx.DryRun},
+				Meta: &output.Meta{Count: &cnt, DryRun: &dr},
+			}, nil
+		},
+	})
+
+	// 12c. skills auto-update status / enable / disable
+	r.Register(&registry.CommandSpec{
+		Path:       "skills auto-update status",
+		Summary:    "Show automatic background skill update configuration, last check state, and discovered skill locations",
+		SideEffect: registry.SideEffectReadOnly,
+		ExitCodes:  []int{exitcodes.OK},
+		Example:    "wg-skills skills auto-update status --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			return &registry.Result{Data: updater.Status(Version, ctx.Cwd)}, nil
+		},
+	})
+	r.Register(&registry.CommandSpec{
+		Path:        "skills auto-update enable",
+		Summary:     "Persistently enable automatic background skill updates on usage",
+		SideEffect:  registry.SideEffectMutating,
+		SupportsDry: true,
+		ExitCodes:   []int{exitcodes.OK},
+		Example:     "wg-skills skills auto-update enable --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			if err := updater.SetAutoUpdateEnabled(true, ctx.DryRun); err != nil {
+				return nil, err
+			}
+			dr := ctx.DryRun
+			return &registry.Result{
+				Data: map[string]any{"enabled": true, "dryRun": ctx.DryRun},
+				Meta: &output.Meta{DryRun: &dr},
+			}, nil
+		},
+	})
+	r.Register(&registry.CommandSpec{
+		Path:        "skills auto-update disable",
+		Summary:     "Persistently disable automatic background skill updates on usage",
+		SideEffect:  registry.SideEffectMutating,
+		SupportsDry: true,
+		ExitCodes:   []int{exitcodes.OK},
+		Example:     "wg-skills skills auto-update disable --json",
+		Handler: func(ctx *registry.Context) (*registry.Result, error) {
+			if err := updater.SetAutoUpdateEnabled(false, ctx.DryRun); err != nil {
+				return nil, err
+			}
+			dr := ctx.DryRun
+			return &registry.Result{
+				Data: map[string]any{"enabled": false, "dryRun": ctx.DryRun},
+				Meta: &output.Meta{DryRun: &dr},
+			}, nil
+		},
+	})
 
 	// 13. skills check
 	r.Register(&registry.CommandSpec{

@@ -10,7 +10,7 @@
     "email": "oss@wundergraph.com",
     "url": "https://wundergraph.com"
   },
-  "version": "1.1.2",
+  "version": "1.2.0",
   "minCliVersion": "1.0.0",
   "cliBinary": "wg-skills",
   "npmCliPackage": "@wundergraph/skills-cli",
