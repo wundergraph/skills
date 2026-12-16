@@ -1,6 +1,6 @@
 {
   "name": "@wundergraph/skills",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
   "license": "Apache-2.0",
   "repository": {
