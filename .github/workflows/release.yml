@@ -98,6 +98,21 @@ jobs:
         with:
           syft-version: v1.21.0
 
+      # The wundergraph-bot GitHub App pushes the Homebrew cask and Scoop manifest. Minted before the tag,
+      # so a missing installation or key fails before anything is public (dry-runs check it too).
+      # Installation tokens last an hour, which covers the build and npm steps before GoReleaser uses it.
+      - name: Mint wundergraph-bot token for the Homebrew tap and Scoop bucket
+        id: tap-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: wundergraph
+          repositories: |
+            ${{ vars.HOMEBREW_TAP_REPO || 'homebrew-tap' }}
+            ${{ vars.SCOOP_BUCKET_REPO || 'scoop-bucket' }}
+          permission-contents: write
+
       - name: Create and push release tag
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         env:
@@ -191,21 +206,19 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ steps.tap-token.outputs.token }}
           HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
-          SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
+          SCOOP_BUCKET_GITHUB_TOKEN: ${{ steps.tap-token.outputs.token }}
           SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO }}
 
       - name: Publish summary
         if: ${{ needs.plan-release.outputs.dry_run != 'true' }}
         env:
           TAG: ${{ needs.plan-release.outputs.tag }}
-          HAS_BREW: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN != '' }}
-          HAS_SCOOP: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN != '' }}
         run: |
           {
             echo "### Release ${TAG} Summary"
             echo "- **GitHub Release**: published binaries, checksums, SPDX SBOMs, and 13 Agent Skills Discovery v0.2.0 archives"
-            if [ "${HAS_BREW}" = "true" ]; then echo "- **Homebrew**: updated cask"; else echo "- **Homebrew**: skipped (\`HOMEBREW_TAP_GITHUB_TOKEN\` not set)"; fi
-            if [ "${HAS_SCOOP}" = "true" ]; then echo "- **Scoop**: updated manifest"; else echo "- **Scoop**: skipped (\`SCOOP_BUCKET_GITHUB_TOKEN\` not set)"; fi
+            echo "- **Homebrew**: updated cask"
+            echo "- **Scoop**: updated manifest"
           } >> "$GITHUB_STEP_SUMMARY"

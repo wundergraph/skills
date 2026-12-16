@@ -41,6 +41,8 @@ The `release` job runs in the GitHub environment `release`, which deploys only f
 
 The job tags, builds, publishes to npm, and only then runs GoReleaser to publish the GitHub Release, Homebrew and Scoop. The npm step publishes only the versions the registry is missing, in three attempts at most. If it still fails, the tag and any packages published before the failure are public, and the GitHub Release has not run yet. Fix the cause (usually the trusted publisher settings) and re-run only the failed `release` job: it publishes the missing packages, then the GitHub Release, Homebrew and Scoop. A new run would see the tag and release nothing. If GoReleaser's publishing fails after npm succeeded, delete the incomplete GitHub Release (never the tag) and re-run only the failed job.
 
+GoReleaser pushes the Homebrew cask to `wundergraph/homebrew-tap` and the Scoop manifest to `wundergraph/scoop-bucket` with a short-lived token from the `wundergraph-bot` GitHub App. The job mints it from the organization secrets `APP_CLIENT_ID` and `APP_PRIVATE_KEY`, which are shared with this repository, before it tags, so a missing app installation or key fails the release before anything is public. Dry runs mint it too. Never add a personal access token for the tap or the bucket.
+
 ### One-time setup for the repository owner
 
 1. Before merging the PR that adds trusted publishing, create the environment `release` in the repository settings (or open it, if a workflow run already created it without protection) and set its deployment branches to "Selected branches and tags" with only `main`.
