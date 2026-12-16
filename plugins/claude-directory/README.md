@@ -1,0 +1,35 @@
+# WunderGraph GraphQL & Cosmo Skills
+
+Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.
+
+## Install
+
+```text
+/plugin install wundergraph --marketplace wundergraph/skills
+```
+
+## Included Skills (13)
+
+- `cosmo-connect` — Wrap non-GraphQL backends (REST/OpenAPI, SOAP/WSDL, gRPC, databases) as federated subgraphs with Cosmo Connect, design consumer-friendly GraphQL schemas over specs, choose between sidecar plugins and standalone gRPC services, generate Protobuf v3 with proto.lock, and validate routing URLs. Use when federating REST or gRPC services into Cosmo. Do not use for native GraphQL subgraphs (use graphql-schema-and-federation).
+- `cosmo-doctor` — Diagnose failing, hanging, or 401/403 CLI commands, verify SSO/OIDC/RBAC/API key permissions and org context, automatically bisect large failing GraphQL queries into minimal reproductions, and assemble secret-redacted support bundles. Strictly read-only: use when troubleshooting CLI errors, auth/WAF blocks, protobuf decode mismatches, or suspected product bugs. Do not use to edit schemas (use graphql-schema-and-federation) or change CI pipelines (use cosmo-schema-ci).
+- `cosmo-feature-flags` — Plan, validate, and operate progressive subgraph delivery with WunderGraph Cosmo feature flags: publish feature subgraphs in valid order, route canary traffic via headers or cookies, verify variant composition and query plans, compare responses, roll back instantly, and prune stale flags. Use when shipping risky subgraph changes behind a feature flag. Do not use for routine CI publish pipelines (use cosmo-schema-ci) or Apollo migration cutovers (use cosmo-migrate-from-apollo).
+- `cosmo-governance-and-hub` — Manage GraphQL schema governance with Cosmo and WunderGraph Hub: author consumer-driven dream queries and proposals, sync Hub with Git, enforce lint rules (Relay pagination, deprecation reasons), build @tag schema contracts, and safely prune deprecated fields. Use when governing shared graphs or defining contracts. Do not use for CI publish pipelines (use cosmo-schema-ci) or Federation composition bugs (use graphql-schema-and-federation).
+- `cosmo-mcp-and-agent-gateway` — Expose a GraphQL supergraph to AI agents through the Cosmo Router MCP Gateway: curate focused operation-based MCP tools, enforce 64-character tool names and <=50-tool caps, configure MCP OAuth 2.1 and per-agent scopes, isolate agent contracts, and block arbitrary mutations. Use when configuring Router MCP tools or governing AI agent API access. Do not use for writing frontend client code (use graphql-client-and-context) or general router JWT/CORS setup (use cosmo-router-security).
+- `cosmo-migrate-from-apollo` — Migrate a GraphQL supergraph, router configuration, persisted query manifests, Rhai scripts/coprocessors, and Rover CI workflows from Apollo GraphOS/Router, Hive, or AppSync to WunderGraph Cosmo. Use when estimating migration effort, mapping directives, configuring Apollo compatibility flags, or running side-by-side response parity checks. Do not use for greenfield Cosmo setup (use cosmo-quickstart) or routine Cosmo CI checks (use cosmo-schema-ci).
+- `cosmo-quickstart` — Bootstrap a new WunderGraph Cosmo federated graph, local development environment, or proof-of-concept from scratch: scaffold subgraphs, compose locally with static router config or Docker Compose, configure namespaces and router tokens safely, and verify the first query. Use when starting with Cosmo, running a POC, or setting up local multi-subgraph dev. Do not use for migrating an existing Apollo/Hive graph (use cosmo-migrate-from-apollo) or production CI pipelines (use cosmo-schema-ci).
+- `cosmo-router-ops` — Configure, validate, and operate WunderGraph Cosmo Router in production: version-aware config.yaml validation, base/overlay effective config rendering and environment drift diffing, OpenTelemetry tracing/metrics/alerts, entity/response and plan cache warmup, custom Go modules, upgrades, and Kubernetes/self-hosted ops. Use when tuning or upgrading Cosmo Router. Do not use for JWT/CORS/persisted-op security (use cosmo-router-security) or read-only CLI triage (use cosmo-doctor).
+- `cosmo-router-security` — Configure and audit Cosmo Router security: JWT/JWKS authentication, @authenticated and @requiresScopes field authorization, per-subgraph header propagation with anti-spoofing rules, CORS, persisted operations allowlists and staged enforcement, and cost/complexity/rate limits. Use when hardening a router or debugging 401/403 and header leaks. Do not use for MCP Gateway OAuth (use cosmo-mcp-and-agent-gateway) or tracing/caching ops (use cosmo-router-ops).
+- `cosmo-schema-ci` — Set up, fix, and operate CI/CD schema check and publish pipelines for WunderGraph Cosmo (GitHub Actions, GitLab, Jenkins), triage breaking-change findings vs false positives, apply scoped overrides, stage multi-subgraph rollouts, and verify production execution config IDs. Use when configuring CI pipelines or resolving failed PR schema checks. Do not use for federation composition bugs (use graphql-schema-and-federation) or CLI 403/auth crashes (use cosmo-doctor).
+- `cosmo-streams` — Configure, validate, and debug Event-Driven Federated Subscriptions (EDFS / Cosmo Streams) backed by Kafka, NATS, or Redis: author @edfs__* directives, verify router events.providers, design resilient entity fields for stale IDs, and configure websocket settings. Use when building or debugging GraphQL subscriptions on Cosmo. Do not use for gRPC Connect subgraphs (use cosmo-connect) or general router tracing/caching (use cosmo-router-ops).
+- `graphql-client-and-context` — Discover GraphQL types, fields, and subgraph owners via bounded schema slices, author and validate client operations (queries, mutations, fragments, @defer), configure typed codegen (GraphQL Codegen, Relay, Apollo Client, urql), and fix overfetching or waterfalls. Use when writing client GraphQL operations or exploring a large supergraph. Do not use for server subgraph editing (use graphql-schema-and-federation) or MCP Gateway setup (use cosmo-mcp-and-agent-gateway).
+- `graphql-schema-and-federation` — Design, evolve, and debug GraphQL schemas and Federation v2 subgraphs (@key, @shareable, @external, @requires, @provides, @override, @interfaceObject), diagnose composition or resolvability errors, plan monolith decomposition, and diff query plans. Use when editing .graphql/.gql SDL files, fixing failed composition, or moving fields across subgraphs. Do not use for frontend client queries (use graphql-client-and-context) or CI publish pipelines (use cosmo-schema-ci).
+
+## Companion CLI (`wg-skills`)
+
+These skills pair with the standalone offline Go CLI `wg-skills` (>= 1.0.0) for deterministic GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect codegen.
+
+For installation instructions (Homebrew, Scoop, npm, or GitHub Releases), see the project documentation at https://github.com/wundergraph/skills#quick-install.
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE).

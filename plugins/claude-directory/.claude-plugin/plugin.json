@@ -1,0 +1,13 @@
+{
+  "name": "wundergraph",
+  "version": "1.2.0",
+  "description": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
+  "author": {
+    "name": "WunderGraph",
+    "url": "https://wundergraph.com"
+  },
+  "homepage": "https://wundergraph.com",
+  "repository": "https://github.com/wundergraph/skills",
+  "license": "Apache-2.0",
+  "icon": "./.claude-plugin/icon.png"
+}

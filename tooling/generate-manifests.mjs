@@ -518,19 +518,115 @@ desired.set("well-known/index.json", {
 desired.set("install.sh", { content: makePosixInstaller(), mode: 0o755 });
 desired.set("install.ps1", { content: makePowerShellInstaller() });
 
+// 12. Claude Official Directory subfolder plugin (plugins/claude-directory/)
+// Self-contained Markdown + icon bundle complying with claude.ai/directory/manage
+// non-Verified organization checks (no scripts/#!, no bin/, no package.json, icon in .claude-plugin/,
+// < 500 KiB total, no download-and-run commands or $ENV_VAR credential placeholders).
+function sanitizeForClaudeDirectory(md) {
+  return md
+    .replace(
+      /^> \*\*CLI fallback:\*\*.*$/gm,
+      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
+    )
+    .replace(
+      /^\*\(If `wg-skills` is not on `PATH`[^\n]*\)\*$/gm,
+      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
+    )
+    .replace(/\$\{OTEL_API_KEY\}/g, "YOUR_OTEL_API_KEY")
+    .replace(/\$\{ENV_VAR\}/g, "YOUR_ENV_VAR")
+    .replace(/`\$TMPDIR` \(`npm_config_cache="\$TMPDIR\/wg-npm-cache"`\)/g, "the system temp directory")
+    .replace(/`\$HOME`/g, "the user home directory");
+}
+
+const claudeDirPrefix = "plugins/claude-directory";
+desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
+  content:
+    JSON.stringify(
+      {
+        name: meta.name,
+        version: meta.version,
+        description: meta.description,
+        author: { name: meta.author.name, url: meta.author.url },
+        homepage: meta.homepage,
+        repository: meta.repositoryUrl,
+        license: meta.license,
+        icon: "./.claude-plugin/icon.png",
+      },
+      null,
+      2
+    ) + "\n",
+});
+desired.set(`${claudeDirPrefix}/.claude-plugin/icon.png`, {
+  content: fs.readFileSync(path.join(ROOT, "assets", "icon.png")),
+});
+desired.set(`${claudeDirPrefix}/LICENSE`, {
+  content: fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8"),
+});
+desired.set(`${claudeDirPrefix}/README.md`, {
+  content: [
+    `# ${meta.displayName}`,
+    "",
+    meta.description,
+    "",
+    "## Install",
+    "",
+    "```text",
+    `/plugin install ${meta.name} --marketplace ${meta.repository}`,
+    "```",
+    "",
+    "## Included Skills (13)",
+    "",
+    ...skillRecords.map((s) => `- \`${s.name}\` — ${s.description}`),
+    "",
+    "## Companion CLI (`wg-skills`)",
+    "",
+    `These skills pair with the standalone offline Go CLI \`${meta.cliBinary}\` (>= ${meta.minCliVersion}) for deterministic GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect codegen.`,
+    "",
+    `For installation instructions (Homebrew, Scoop, npm, or GitHub Releases), see the project documentation at ${meta.repositoryUrl}#quick-install.`,
+    "",
+    "## License",
+    "",
+    `${meta.license} — see [LICENSE](LICENSE).`,
+    "",
+  ].join("\n"),
+});
+
+for (const skillName of skillDirs) {
+  const srcSkillDir = path.join(skillsRoot, skillName);
+  const srcSkillMd = path.join(srcSkillDir, "SKILL.md");
+  desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
+    content: sanitizeForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")),
+  });
+  const refsDir = path.join(srcSkillDir, "references");
+  if (fs.existsSync(refsDir)) {
+    for (const refFile of fs.readdirSync(refsDir).sort()) {
+      if (!refFile.endsWith(".md")) continue;
+      desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${refFile}`, {
+        content: sanitizeForClaudeDirectory(fs.readFileSync(path.join(refsDir, refFile), "utf8")),
+      });
+    }
+  }
+}
+
 let drift = 0;
 for (const [rel, spec] of desired.entries()) {
   const full = path.join(ROOT, rel);
   const exists = fs.existsSync(full);
-  const current = exists ? fs.readFileSync(full, "utf8") : null;
+  const isBin = Buffer.isBuffer(spec.content);
+  const current = exists ? (isBin ? fs.readFileSync(full) : fs.readFileSync(full, "utf8")) : null;
   if (CHECK_ONLY) {
-    if (current !== spec.content) {
+    const matches = isBin ? current !== null && current.equals(spec.content) : current === spec.content;
+    if (!matches) {
       console.error(`DRIFT: ${rel} is out of date. Run \`node tooling/generate-manifests.mjs\`.`);
       drift++;
     }
   } else {
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    fs.writeFileSync(full, spec.content, "utf8");
+    if (isBin) {
+      fs.writeFileSync(full, spec.content);
+    } else {
+      fs.writeFileSync(full, spec.content, "utf8");
+    }
     if (spec.mode) fs.chmodSync(full, spec.mode);
   }
 }
