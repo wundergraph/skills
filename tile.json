@@ -1,6 +1,6 @@
 {
   "name": "wundergraph/wundergraph",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "summary": "Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
   "license": "Apache-2.0",
   "skills": {
@@ -40,8 +40,17 @@
     "graphql-client-and-context": {
       "path": "skills/graphql-client-and-context/SKILL.md"
     },
+    "graphql-performance-and-dataloader": {
+      "path": "skills/graphql-performance-and-dataloader/SKILL.md"
+    },
     "graphql-schema-and-federation": {
       "path": "skills/graphql-schema-and-federation/SKILL.md"
+    },
+    "graphql-server-resolvers": {
+      "path": "skills/graphql-server-resolvers/SKILL.md"
+    },
+    "graphql-testing": {
+      "path": "skills/graphql-testing/SKILL.md"
     }
   }
 }

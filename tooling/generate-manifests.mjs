@@ -283,6 +283,14 @@ for (const dir of skillDirs) {
   });
 }
 
+// Shared discovery keywords for plugin, marketplace, and directory manifests.
+const KEYWORDS = [
+  "graphql", "graphql-schema", "schema-design", "sdl", "federation", "apollo-federation",
+  "supergraph", "subgraph", "resolvers", "dataloader", "n-plus-one", "graphql-testing",
+  "codegen", "apollo-client", "urql", "relay", "subscriptions", "persisted-queries",
+  "breaking-changes", "graphql-security", "router", "mcp", "openapi", "grpc", "cosmo",
+];
+
 // 2. Agent Plugins v1 root manifest (strictly conforms to plugin.schema.json; automatic skills/ discovery)
 desired.set("plugin.json", {
   content:
@@ -296,7 +304,7 @@ desired.set("plugin.json", {
         homepage: meta.homepage,
         repository: meta.repositoryUrl,
         license: meta.license,
-        keywords: ["graphql", "federation", "subgraph", "router", "cosmo", "client", "mcp"],
+        keywords: KEYWORDS,
       },
       null,
       2
@@ -337,7 +345,7 @@ desired.set(".claude-plugin/marketplace.json", {
             source: "./",
             description: meta.description,
             category: "development",
-            tags: ["graphql", "federation", "subgraph", "router", "cosmo", "client", "mcp"],
+            tags: KEYWORDS,
           },
           {
             name: "wundergraph-cli",
@@ -478,7 +486,7 @@ desired.set("package.json", {
         repository: { type: "git", url: `git+${meta.repositoryUrl}.git` },
         homepage: meta.homepage,
         files: ["skills/", "README.md", "LICENSE"],
-        keywords: ["graphql", "federation", "wundergraph", "cosmo", "agent-skills", "skills"],
+        keywords: [...KEYWORDS, "wundergraph", "agent-skills", "skills"],
         scripts: {
           "lint:skills": "node tooling/lint-skills.mjs",
           "lint:confidentiality": "node tooling/check-confidentiality.mjs",
@@ -552,7 +560,7 @@ desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
         homepage: meta.homepage,
         repository: meta.repositoryUrl,
         license: meta.license,
-        keywords: ["graphql", "federation", "subgraph", "router", "cosmo", "client", "mcp"],
+        keywords: KEYWORDS,
         icon: "./.claude-plugin/icon.png",
       },
       null,
@@ -577,7 +585,7 @@ desired.set(`${claudeDirPrefix}/README.md`, {
     `/plugin install ${meta.name} --marketplace ${meta.repository}`,
     "```",
     "",
-    "## Included Skills (13)",
+    `## Included Skills (${skillRecords.length})`,
     "",
     ...skillRecords.map((s) => `- \`${s.name}\` — ${s.description}`),
     "",

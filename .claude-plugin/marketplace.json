@@ -15,12 +15,30 @@
       "category": "development",
       "tags": [
         "graphql",
+        "graphql-schema",
+        "schema-design",
+        "sdl",
         "federation",
+        "apollo-federation",
+        "supergraph",
         "subgraph",
+        "resolvers",
+        "dataloader",
+        "n-plus-one",
+        "graphql-testing",
+        "codegen",
+        "apollo-client",
+        "urql",
+        "relay",
+        "subscriptions",
+        "persisted-queries",
+        "breaking-changes",
+        "graphql-security",
         "router",
-        "cosmo",
-        "client",
-        "mcp"
+        "mcp",
+        "openapi",
+        "grpc",
+        "cosmo"
       ]
     },
     {

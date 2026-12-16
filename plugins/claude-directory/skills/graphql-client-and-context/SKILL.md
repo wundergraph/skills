@@ -1,13 +1,12 @@
 ---
 name: graphql-client-and-context
 description: >-
-  Discover GraphQL types, fields, and subgraph owners via bounded schema slices,
-  author and validate client operations (queries, mutations, fragments, @defer),
-  configure typed codegen (GraphQL Codegen, Relay, Apollo Client, urql), and
-  fix overfetching or waterfalls. Use when writing client GraphQL operations or
-  exploring a large supergraph. Do not use for server subgraph editing (use
-  graphql-schema-and-federation) or MCP Gateway setup (use
-  cosmo-mcp-and-agent-gateway).
+  Writes and validates GraphQL client operations (queries, mutations, fragments,
+  variables, @defer) and typed codegen for Apollo Client, urql, Relay,
+  graphql-request, and GraphQL Code Generator; explores large schemas without
+  dumping SDL; fixes overfetching and waterfalls. Use when the user writes a
+  gql/graphql operation, sets up GraphQL codegen, or explores any GraphQL
+  schema. Do not use for schema changes (use graphql-schema-and-federation).
 license: Apache-2.0
 compatibility: >-
   Works 100% offline with wg-skills >= 1.0.0 (built on graphql-go-tools/v2).
@@ -29,6 +28,8 @@ WG_SKILL=graphql-client-and-context wg-skills version --json
 
 > **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
 
+If the CLI is unavailable, still write operations with the rules below, validate them with the project's own codegen or test run, and tell the user that `wg-skills` validation did not run.
+
 **Critical Context Rule:** Never read or dump an entire multi-subgraph supergraph SDL into context. Always search first, then fetch a bounded BFS slice (`--depth 2`).
 
 ## Decision Tree
@@ -41,6 +42,8 @@ WG_SKILL=graphql-client-and-context wg-skills version --json
 | Batch-validate all client operations | `wg-skills operations validate --dir <dir> --ops-dir <dir> --json` | — |
 | Compute persisted operation SHA-256 hashes | `wg-skills operations hash --ops-dir <dir> --json` | — |
 | Adopt `@defer` or cut waterfall queries | `wg-skills plan --dir <dir> --operation <op> --json` | `references/defer-and-query-efficiency.md` |
+
+For a single, non-federated schema, pass `--schema <schema.graphql>` instead of `--dir` to `graph search`, `schema fetch`, `query validate`, and `operations validate`.
 
 ## Workflow
 

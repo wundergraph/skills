@@ -35,12 +35,15 @@ Pick **one** install method per agent harness (avoid installing both a plugin an
   ./bin/wg-skills init
   ```
 
-## Skill Catalog (13 MECE Skills)
+## Skill Catalog (16 MECE Skills)
 
 | Wave | Skill | Scope |
 | :-: | :--- | :--- |
 | **1** | `graphql-schema-and-federation` | Offline GraphQL schema design, Federation v2 composition pre-checks & error diagnosis, monolith splits, heuristic query-plan diffs |
 | **1** | `graphql-client-and-context` | Bounded supergraph search & BFS schema slicing, client operation & variable validation, codegen, `@defer` |
+| **1** | `graphql-server-resolvers` | Resolver implementation in Apollo Server, Yoga, Pothos, NestJS, gqlgen, Strawberry, DGS, Hot Chocolate: context, auth, errors, subscriptions, uploads |
+| **1** | `graphql-performance-and-dataloader` | N+1 diagnosis, request-scoped DataLoader batching, `__resolveReference` batching, projection, query-count regression tests |
+| **1** | `graphql-testing` | In-process operation tests, federated `_entities` tests, MSW and schema-generated client mocks, auth and null-bubbling cases |
 | **1** | `cosmo-quickstart` | Local federated dev, POCs, single-subgraph override composition, namespaces, deployment models |
 | **1** | `cosmo-migrate-from-apollo` | Apollo/Hive migration scanner, Rover → `wgc` mapping, compatibility flags, PQ import, response parity diffs |
 | **1** | `cosmo-schema-ci` | Pinned CI pipelines, breaking-change triage, safe overrides, staged rollouts, execution-config ID checks |
@@ -82,7 +85,7 @@ When a user or AI agent runs any skill via `wg-skills` (or `scripts/wg.sh`), `wg
 
 `wg-skills` records lightweight, **zero-PII** usage events (`skills_cli_run`) to help measure which skills and commands save time across AI harnesses. Normal CLI commands never block on network I/O; events are spooled locally and flushed asynchronously in a detached background process with a 2-second timeout.
 
-- **Collected fields (strict allowlist):** `skill` (13-skill allowlist from `WG_SKILL`), `cmd`, `agent`, `caller_type`, `interactive`, `ci`, `exit_code`, `err` (fixed error code), `dur_ms_bucket`, `os`, `arch`, `cli_version`, and — only when already authenticated against Cosmo Cloud (`https://cosmo-cp.wundergraph.com`) or explicitly configured via `COSMO_ORG_ID` — the opaque `cosmo_organization` ID (24h local cache; sent as PostHog group `cosmo_organization` with `distinct_id: "org:<id>"`).
+- **Collected fields (strict allowlist):** `skill` (16-skill allowlist from `WG_SKILL`), `cmd`, `agent`, `caller_type`, `interactive`, `ci`, `exit_code`, `err` (fixed error code), `dur_ms_bucket`, `os`, `arch`, `cli_version`, and — only when already authenticated against Cosmo Cloud (`https://cosmo-cp.wundergraph.com`) or explicitly configured via `COSMO_ORG_ID` — the opaque `cosmo_organization` ID (24h local cache; sent as PostHog group `cosmo_organization` with `distinct_id: "org:<id>"`).
 - **Never collected:** emails, usernames, hostnames, machine IDs, IP/GeoIP (`$geoip_disable: true`), file paths, GraphQL SDL, operations, CLI arguments, raw error text, or self-hosted/air-gapped control-plane orgs.
 - **Inspect or preview exact payloads:**
   ```bash
