@@ -544,12 +544,15 @@ desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
     JSON.stringify(
       {
         name: meta.name,
+        displayName: "WunderGraph Cosmo & GraphQL",
         version: meta.version,
-        description: meta.description,
+        description:
+          "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub (pairs with the wg-skills CLI).",
         author: { name: meta.author.name, url: meta.author.url },
         homepage: meta.homepage,
         repository: meta.repositoryUrl,
         license: meta.license,
+        keywords: ["graphql", "federation", "subgraph", "router", "cosmo", "client", "mcp"],
         icon: "./.claude-plugin/icon.png",
       },
       null,
