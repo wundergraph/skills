@@ -102,19 +102,22 @@ type FlushReport struct {
 }
 
 var allowedSkills = map[string]bool{
-	"graphql-schema-and-federation": true,
-	"graphql-client-and-context":    true,
-	"cosmo-quickstart":              true,
-	"cosmo-migrate-from-apollo":     true,
-	"cosmo-schema-ci":               true,
-	"cosmo-connect":                 true,
-	"cosmo-doctor":                  true,
-	"cosmo-governance-and-hub":      true,
-	"cosmo-mcp-and-agent-gateway":   true,
-	"cosmo-router-security":         true,
-	"cosmo-router-ops":              true,
-	"cosmo-feature-flags":           true,
-	"cosmo-streams":                 true,
+	"graphql-schema-and-federation":      true,
+	"graphql-client-and-context":         true,
+	"graphql-server-resolvers":           true,
+	"graphql-performance-and-dataloader": true,
+	"graphql-testing":                    true,
+	"cosmo-quickstart":                   true,
+	"cosmo-migrate-from-apollo":          true,
+	"cosmo-schema-ci":                    true,
+	"cosmo-connect":                      true,
+	"cosmo-doctor":                       true,
+	"cosmo-governance-and-hub":           true,
+	"cosmo-mcp-and-agent-gateway":        true,
+	"cosmo-router-security":              true,
+	"cosmo-router-ops":                   true,
+	"cosmo-feature-flags":                true,
+	"cosmo-streams":                      true,
 }
 
 func configPath() string {

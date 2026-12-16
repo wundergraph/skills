@@ -833,6 +833,7 @@ func ManagedAgentsBlock() string {
 		"- Explore the project first, then activate the matching WunderGraph skill (`.agents/skills/` or `.claude/skills/`).",
 		"- Server schemas, Federation v2 & query plans: `graphql-schema-and-federation`",
 		"- Client operations, bounded schema slices & codegen: `graphql-client-and-context`",
+		"- Server resolvers, N+1 & DataLoader, GraphQL tests: `graphql-server-resolvers`, `graphql-performance-and-dataloader`, `graphql-testing`",
 		"- CI checks, Apollo migration, Cosmo Connect, MCP Gateway, Router ops/security, or read-only triage: use the matching `cosmo-*` skill.",
 		"- Always verify GraphQL/router edits deterministically with `wg-skills ... --json` before finishing.",
 		managedAgentsEnd,

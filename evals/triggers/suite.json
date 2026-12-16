@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Suite-wide skill trigger and collision evaluation set across all 13 WunderGraph skills plus sibling-collision and hard-negative controls.",
+  "description": "Suite-wide skill trigger and collision evaluation set across all 16 WunderGraph skills plus sibling-collision and hard-negative controls, including generic GraphQL prompts that name no product.",
   "cases": [
     {
       "id": "trig-01-fed-compose",
@@ -199,6 +199,114 @@
       "expected": "cosmo-migrate-from-apollo",
       "category": "collision",
       "prompt": "We already run Apollo Federation in production with Rover and Apollo Router and want a zero-downtime migration path to WunderGraph Cosmo."
+    },
+    {
+      "id": "gen-01-schema-mutation",
+      "expected": "graphql-schema-and-federation",
+      "category": "generic",
+      "prompt": "Design a GraphQL mutation for cancelling an order, including the input type and what it should return when the order has already shipped."
+    },
+    {
+      "id": "gen-02-schema-pagination",
+      "expected": "graphql-schema-and-federation",
+      "category": "generic",
+      "prompt": "Our products query returns a plain list and is getting slow. How should the schema look for cursor-based pagination?"
+    },
+    {
+      "id": "gen-03-schema-nullability",
+      "expected": "graphql-schema-and-federation",
+      "category": "generic",
+      "prompt": "Review this schema.graphql for nullability mistakes and naming problems before we ship our first public GraphQL API."
+    },
+    {
+      "id": "gen-04-schema-errors",
+      "expected": "graphql-schema-and-federation",
+      "category": "generic",
+      "prompt": "What's the best way to return validation errors from a GraphQL mutation instead of throwing? Show the SDL."
+    },
+    {
+      "id": "gen-05-client-codegen",
+      "expected": "graphql-client-and-context",
+      "category": "generic",
+      "prompt": "Set up GraphQL Code Generator so our React app gets typed hooks for every query in src/graphql."
+    },
+    {
+      "id": "gen-06-client-fragment",
+      "expected": "graphql-client-and-context",
+      "category": "generic",
+      "prompt": "Write a query with fragments for a search results page where each result can be a Product, an Article, or a User."
+    },
+    {
+      "id": "gen-07-client-urql",
+      "expected": "graphql-client-and-context",
+      "category": "generic",
+      "prompt": "Our urql query fetches way more fields than the component uses. Trim it down and make the variables typed."
+    },
+    {
+      "id": "gen-08-resolver-yoga",
+      "expected": "graphql-server-resolvers",
+      "category": "generic",
+      "prompt": "Implement the resolvers for the Order type in our GraphQL Yoga server, including the customer field and checking that the user owns the order."
+    },
+    {
+      "id": "gen-09-resolver-gqlgen",
+      "expected": "graphql-server-resolvers",
+      "category": "generic",
+      "prompt": "I added a new field to schema.graphqls in our Go gqlgen service. Generate the code and implement the resolver."
+    },
+    {
+      "id": "gen-10-resolver-strawberry",
+      "expected": "graphql-server-resolvers",
+      "category": "generic",
+      "prompt": "Add a GraphQL subscription to our Strawberry FastAPI app that pushes order status changes to the client."
+    },
+    {
+      "id": "gen-11-resolver-errors",
+      "expected": "graphql-server-resolvers",
+      "category": "generic",
+      "prompt": "Our Apollo Server leaks stack traces and database error messages in GraphQL responses. Fix the error handling."
+    },
+    {
+      "id": "gen-12-perf-n-plus-one",
+      "expected": "graphql-performance-and-dataloader",
+      "category": "generic",
+      "prompt": "Fix the N+1 database queries in our GraphQL resolvers: listing 50 orders runs 51 SQL queries."
+    },
+    {
+      "id": "gen-13-perf-dataloader",
+      "expected": "graphql-performance-and-dataloader",
+      "category": "generic",
+      "prompt": "Add DataLoader to our NestJS GraphQL API so author lookups on posts are batched per request."
+    },
+    {
+      "id": "gen-14-perf-slow-query",
+      "expected": "graphql-performance-and-dataloader",
+      "category": "generic",
+      "prompt": "This GraphQL query that loads customers with their orders and line items takes 4 seconds. Find out why and make it faster."
+    },
+    {
+      "id": "gen-15-test-server",
+      "expected": "graphql-testing",
+      "category": "generic",
+      "prompt": "Write tests for our GraphQL API that run the getOrder query and check that a user can't see someone else's order."
+    },
+    {
+      "id": "gen-16-test-client-msw",
+      "expected": "graphql-testing",
+      "category": "generic",
+      "prompt": "Mock our GraphQL API in Vitest with MSW so the checkout component tests don't hit the network."
+    },
+    {
+      "id": "gen-17-test-entities",
+      "expected": "graphql-testing",
+      "category": "generic",
+      "prompt": "Add tests for the _entities resolver of our products subgraph, including a representation whose key doesn't exist."
+    },
+    {
+      "id": "gen-18-schema-vs-resolver",
+      "expected": "graphql-schema-and-federation",
+      "category": "collision",
+      "prompt": "Before we write any resolver code, help me design the GraphQL types for a library app with books, authors, and loans."
     },
     {
       "id": "neg-01-postgres",

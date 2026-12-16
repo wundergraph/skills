@@ -1,13 +1,12 @@
 ---
 name: graphql-schema-and-federation
 description: >-
-  Design, evolve, and debug GraphQL schemas and Federation v2 subgraphs (@key,
-  @shareable, @external, @requires, @provides, @override, @interfaceObject),
-  diagnose composition or resolvability errors, plan monolith decomposition, and
-  diff query plans. Use when editing .graphql/.gql SDL files, fixing failed
-  composition, or moving fields across subgraphs. Do not use for frontend client
-  queries (use graphql-client-and-context) or CI publish pipelines (use
-  cosmo-schema-ci).
+  Designs, reviews, and evolves any GraphQL schema (SDL, schema.graphql,
+  typeDefs, or code-first) and Federation v2 subgraphs: nullability, naming,
+  input/payload mutations, Relay pagination, error unions, deprecation,
+  @key/@shareable/@requires/@override, composition errors, and monolith splits.
+  Use when the user designs or edits a GraphQL schema or subgraph, even without
+  federation. Do not use for client operations (use graphql-client-and-context).
 license: Apache-2.0
 compatibility: >-
   Works 100% offline with wg-skills >= 1.0.0 (built on graphql-go-tools/v2).
@@ -31,14 +30,25 @@ WG_SKILL=graphql-schema-and-federation wg-skills version --json
 
 > **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
 
-If this exits non-zero or reports a version below `1.0.0`, stop and show the printed install command. Do not guess flags or simulate composition by hand.
+If this exits non-zero or reports a version below `1.0.0`, continue with the design rules and pitfalls below, show the printed install command, and tell the user which checks (lint, composition, plan diff) did not run. Never claim a schema composes or lints cleanly without running the check, and do not guess flags or simulate composition by hand.
+
+## Schema Design Rules (Any GraphQL API, Federated or Not)
+
+- **Nullability is a contract:** make a field non-null only when it can never fail to resolve. A resolver error on a non-null field nulls the nearest nullable parent, so fields backed by another service or subgraph should usually stay nullable. List fields are usually `[Item!]!`.
+- **Name by domain, not storage:** types `PascalCase`, fields and arguments `camelCase`, enum values `SCREAMING_SNAKE_CASE`. No `get` prefixes or table names (`orders`, not `getOrdersTable`).
+- **One input and one payload per mutation:** `cancelOrder(input: CancelOrderInput!): CancelOrderPayload!`. Name mutations as verb + noun, and return the changed object in the payload so clients can update their cache.
+- **Expected failures are data:** model business errors the client must handle (`OutOfStock`, `PaymentDeclined`) as a union or an `errors` field on the payload, and keep the top-level `errors` array for unexpected failures.
+- **Paginate every unbounded list:** use Relay connections (`first`/`after`, `edges { cursor node }`, `pageInfo`) for user-facing lists, and cap `first` on the server. Offset pagination is acceptable only for small, stable admin lists.
+- **Globally unique `ID`s:** expose `id: ID!` on every entity, treat it as opaque, and add `Query.node(id:)` when clients use Relay or normalized caches.
+- **Evolve, never break:** add fields instead of changing types, mark old fields `@deprecated(reason: "Use newField")`, and remove them only after usage reaches zero. Breaking-change detection belongs in `cosmo-schema-ci`.
+- **Design for the client's queries:** write the two or three operations the UI needs before adding types, and avoid generic `JSON` scalars or mirroring database tables.
 
 ## Decision Tree
 
 | Task | Primary Command | Load Reference Only If Needed |
 | :--- | :--- | :--- |
 | Compose & validate subgraphs | `wg-skills router compose --dir <dir> --json` | `references/federation-v2-pitfalls.md` when exit `3` reports `FED_*` rules |
-| Lint schema design rules | `wg-skills schema lint --file <sdl> --relay-pagination --json` | — |
+| Lint schema design rules (any single SDL file) | `wg-skills schema lint --file <sdl> --relay-pagination --json` | — |
 | Move fields / split monolith / inspect fetches | `wg-skills plan diff --dir <dir> --override <sg=file> --operation <op> --json` | `references/query-plan-and-monolith-splits.md` when designing staged `@override` |
 | Check impact of deleting a subgraph | `wg-skills subgraph check --dir <dir> --delete <name> --json` | — |
 

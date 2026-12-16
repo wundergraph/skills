@@ -1,15 +1,15 @@
 {
   "harness": "codex",
-  "timestamp": "2026-12-10T20:11:53.230Z",
-  "skillCount": 13,
+  "timestamp": "2026-12-16T20:59:49.775Z",
+  "skillCount": 16,
   "metrics": {
-    "total": 39,
-    "exact": 39,
+    "total": 57,
+    "exact": 57,
     "accuracy": 1,
     "precision": 1,
     "recall": 1,
     "negativeRejection": 1,
-    "tp": 33,
+    "tp": 51,
     "tn": 6,
     "fp": 0,
     "fn": 0,
@@ -23,7 +23,7 @@
       "expected": "graphql-schema-and-federation",
       "predicted": "graphql-schema-and-federation",
       "ok": true,
-      "durationMs": 11235,
+      "durationMs": 3187,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
     },
@@ -33,7 +33,7 @@
       "expected": "graphql-schema-and-federation",
       "predicted": "graphql-schema-and-federation",
       "ok": true,
-      "durationMs": 7835,
+      "durationMs": 3360,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
     },
@@ -43,7 +43,7 @@
       "expected": "graphql-client-and-context",
       "predicted": "graphql-client-and-context",
       "ok": true,
-      "durationMs": 8846,
+      "durationMs": 13624,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
     },
@@ -53,7 +53,7 @@
       "expected": "graphql-client-and-context",
       "predicted": "graphql-client-and-context",
       "ok": true,
-      "durationMs": 8849,
+      "durationMs": 13502,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
     },
@@ -63,7 +63,7 @@
       "expected": "cosmo-quickstart",
       "predicted": "cosmo-quickstart",
       "ok": true,
-      "durationMs": 8575,
+      "durationMs": 23623,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-quickstart\"}"
     },
@@ -73,7 +73,7 @@
       "expected": "cosmo-quickstart",
       "predicted": "cosmo-quickstart",
       "ok": true,
-      "durationMs": 8269,
+      "durationMs": 13528,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-quickstart\"}"
     },
@@ -83,7 +83,7 @@
       "expected": "cosmo-migrate-from-apollo",
       "predicted": "cosmo-migrate-from-apollo",
       "ok": true,
-      "durationMs": 6036,
+      "durationMs": 28083,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
     },
@@ -93,7 +93,7 @@
       "expected": "cosmo-migrate-from-apollo",
       "predicted": "cosmo-migrate-from-apollo",
       "ok": true,
-      "durationMs": 6202,
+      "durationMs": 40490,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
     },
@@ -103,7 +103,7 @@
       "expected": "cosmo-schema-ci",
       "predicted": "cosmo-schema-ci",
       "ok": true,
-      "durationMs": 5529,
+      "durationMs": 17775,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
     },
@@ -113,7 +113,7 @@
       "expected": "cosmo-schema-ci",
       "predicted": "cosmo-schema-ci",
       "ok": true,
-      "durationMs": 5560,
+      "durationMs": 38339,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
     },
@@ -123,7 +123,7 @@
       "expected": "cosmo-connect",
       "predicted": "cosmo-connect",
       "ok": true,
-      "durationMs": 6442,
+      "durationMs": 20053,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
     },
@@ -133,7 +133,7 @@
       "expected": "cosmo-connect",
       "predicted": "cosmo-connect",
       "ok": true,
-      "durationMs": 5399,
+      "durationMs": 10288,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
     },
@@ -143,7 +143,7 @@
       "expected": "cosmo-doctor",
       "predicted": "cosmo-doctor",
       "ok": true,
-      "durationMs": 5066,
+      "durationMs": 23903,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
     },
@@ -153,7 +153,7 @@
       "expected": "cosmo-doctor",
       "predicted": "cosmo-doctor",
       "ok": true,
-      "durationMs": 6119,
+      "durationMs": 26104,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
     },
@@ -163,7 +163,7 @@
       "expected": "cosmo-governance-and-hub",
       "predicted": "cosmo-governance-and-hub",
       "ok": true,
-      "durationMs": 5322,
+      "durationMs": 40437,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-governance-and-hub\"}"
     },
@@ -173,7 +173,7 @@
       "expected": "cosmo-governance-and-hub",
       "predicted": "cosmo-governance-and-hub",
       "ok": true,
-      "durationMs": 7479,
+      "durationMs": 29284,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-governance-and-hub\"}"
     },
@@ -183,7 +183,7 @@
       "expected": "cosmo-mcp-and-agent-gateway",
       "predicted": "cosmo-mcp-and-agent-gateway",
       "ok": true,
-      "durationMs": 5571,
+      "durationMs": 19682,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
     },
@@ -193,7 +193,7 @@
       "expected": "cosmo-mcp-and-agent-gateway",
       "predicted": "cosmo-mcp-and-agent-gateway",
       "ok": true,
-      "durationMs": 5595,
+      "durationMs": 11444,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
     },
@@ -203,7 +203,7 @@
       "expected": "cosmo-router-security",
       "predicted": "cosmo-router-security",
       "ok": true,
-      "durationMs": 5761,
+      "durationMs": 8659,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
     },
@@ -213,7 +213,7 @@
       "expected": "cosmo-router-security",
       "predicted": "cosmo-router-security",
       "ok": true,
-      "durationMs": 6351,
+      "durationMs": 6394,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
     },
@@ -223,7 +223,7 @@
       "expected": "cosmo-router-ops",
       "predicted": "cosmo-router-ops",
       "ok": true,
-      "durationMs": 5783,
+      "durationMs": 22901,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-router-ops\"}"
     },
@@ -233,7 +233,7 @@
       "expected": "cosmo-router-ops",
       "predicted": "cosmo-router-ops",
       "ok": true,
-      "durationMs": 5590,
+      "durationMs": 23307,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-router-ops\"}"
     },
@@ -243,7 +243,7 @@
       "expected": "cosmo-feature-flags",
       "predicted": "cosmo-feature-flags",
       "ok": true,
-      "durationMs": 6215,
+      "durationMs": 24800,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-feature-flags\"}"
     },
@@ -253,7 +253,7 @@
       "expected": "cosmo-feature-flags",
       "predicted": "cosmo-feature-flags",
       "ok": true,
-      "durationMs": 6123,
+      "durationMs": 30093,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-feature-flags\"}"
     },
@@ -263,7 +263,7 @@
       "expected": "cosmo-streams",
       "predicted": "cosmo-streams",
       "ok": true,
-      "durationMs": 5711,
+      "durationMs": 44529,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-streams\"}"
     },
@@ -273,7 +273,7 @@
       "expected": "cosmo-streams",
       "predicted": "cosmo-streams",
       "ok": true,
-      "durationMs": 5291,
+      "durationMs": 42169,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-streams\"}"
     },
@@ -283,7 +283,7 @@
       "expected": "graphql-client-and-context",
       "predicted": "graphql-client-and-context",
       "ok": true,
-      "durationMs": 5389,
+      "durationMs": 7255,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
     },
@@ -293,7 +293,7 @@
       "expected": "cosmo-schema-ci",
       "predicted": "cosmo-schema-ci",
       "ok": true,
-      "durationMs": 5160,
+      "durationMs": 7416,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-schema-ci\"}"
     },
@@ -303,7 +303,7 @@
       "expected": "cosmo-mcp-and-agent-gateway",
       "predicted": "cosmo-mcp-and-agent-gateway",
       "ok": true,
-      "durationMs": 6294,
+      "durationMs": 5202,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-mcp-and-agent-gateway\"}"
     },
@@ -313,7 +313,7 @@
       "expected": "cosmo-router-security",
       "predicted": "cosmo-router-security",
       "ok": true,
-      "durationMs": 5229,
+      "durationMs": 23857,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-router-security\"}"
     },
@@ -323,7 +323,7 @@
       "expected": "cosmo-connect",
       "predicted": "cosmo-connect",
       "ok": true,
-      "durationMs": 6332,
+      "durationMs": 23094,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-connect\"}"
     },
@@ -333,7 +333,7 @@
       "expected": "cosmo-doctor",
       "predicted": "cosmo-doctor",
       "ok": true,
-      "durationMs": 6099,
+      "durationMs": 29571,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-doctor\"}"
     },
@@ -343,9 +343,189 @@
       "expected": "cosmo-migrate-from-apollo",
       "predicted": "cosmo-migrate-from-apollo",
       "ok": true,
-      "durationMs": 6222,
+      "durationMs": 29634,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"cosmo-migrate-from-apollo\"}"
+    },
+    {
+      "id": "gen-01-schema-mutation",
+      "category": "generic",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 36676,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "gen-02-schema-pagination",
+      "category": "generic",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 7548,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "gen-03-schema-nullability",
+      "category": "generic",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 7142,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "gen-04-schema-errors",
+      "category": "generic",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 6000,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
+    },
+    {
+      "id": "gen-05-client-codegen",
+      "category": "generic",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 23144,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "gen-06-client-fragment",
+      "category": "generic",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 22851,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "gen-07-client-urql",
+      "category": "generic",
+      "expected": "graphql-client-and-context",
+      "predicted": "graphql-client-and-context",
+      "ok": true,
+      "durationMs": 24415,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-client-and-context\"}"
+    },
+    {
+      "id": "gen-08-resolver-yoga",
+      "category": "generic",
+      "expected": "graphql-server-resolvers",
+      "predicted": "graphql-server-resolvers",
+      "ok": true,
+      "durationMs": 29859,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-server-resolvers\"}"
+    },
+    {
+      "id": "gen-09-resolver-gqlgen",
+      "category": "generic",
+      "expected": "graphql-server-resolvers",
+      "predicted": "graphql-server-resolvers",
+      "ok": true,
+      "durationMs": 52291,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-server-resolvers\"}"
+    },
+    {
+      "id": "gen-10-resolver-strawberry",
+      "category": "generic",
+      "expected": "graphql-server-resolvers",
+      "predicted": "graphql-server-resolvers",
+      "ok": true,
+      "durationMs": 8674,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-server-resolvers\"}"
+    },
+    {
+      "id": "gen-11-resolver-errors",
+      "category": "generic",
+      "expected": "graphql-server-resolvers",
+      "predicted": "graphql-server-resolvers",
+      "ok": true,
+      "durationMs": 17764,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-server-resolvers\"}"
+    },
+    {
+      "id": "gen-12-perf-n-plus-one",
+      "category": "generic",
+      "expected": "graphql-performance-and-dataloader",
+      "predicted": "graphql-performance-and-dataloader",
+      "ok": true,
+      "durationMs": 32398,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-performance-and-dataloader\"}"
+    },
+    {
+      "id": "gen-13-perf-dataloader",
+      "category": "generic",
+      "expected": "graphql-performance-and-dataloader",
+      "predicted": "graphql-performance-and-dataloader",
+      "ok": true,
+      "durationMs": 5305,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-performance-and-dataloader\"}"
+    },
+    {
+      "id": "gen-14-perf-slow-query",
+      "category": "generic",
+      "expected": "graphql-performance-and-dataloader",
+      "predicted": "graphql-performance-and-dataloader",
+      "ok": true,
+      "durationMs": 23083,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-performance-and-dataloader\"}"
+    },
+    {
+      "id": "gen-15-test-server",
+      "category": "generic",
+      "expected": "graphql-testing",
+      "predicted": "graphql-testing",
+      "ok": true,
+      "durationMs": 26633,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-testing\"}"
+    },
+    {
+      "id": "gen-16-test-client-msw",
+      "category": "generic",
+      "expected": "graphql-testing",
+      "predicted": "graphql-testing",
+      "ok": true,
+      "durationMs": 29563,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-testing\"}"
+    },
+    {
+      "id": "gen-17-test-entities",
+      "category": "generic",
+      "expected": "graphql-testing",
+      "predicted": "graphql-testing",
+      "ok": true,
+      "durationMs": 34501,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-testing\"}"
+    },
+    {
+      "id": "gen-18-schema-vs-resolver",
+      "category": "collision",
+      "expected": "graphql-schema-and-federation",
+      "predicted": "graphql-schema-and-federation",
+      "ok": true,
+      "durationMs": 25674,
+      "exitCode": 0,
+      "rawSnippet": "{\"skill\":\"graphql-schema-and-federation\"}"
     },
     {
       "id": "neg-01-postgres",
@@ -353,7 +533,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5280,
+      "durationMs": 11813,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     },
@@ -363,7 +543,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5532,
+      "durationMs": 26781,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     },
@@ -373,7 +553,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5300,
+      "durationMs": 8201,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     },
@@ -383,7 +563,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5244,
+      "durationMs": 5196,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     },
@@ -393,7 +573,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5697,
+      "durationMs": 20275,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     },
@@ -403,7 +583,7 @@
       "expected": "none",
       "predicted": "none",
       "ok": true,
-      "durationMs": 5008,
+      "durationMs": 22848,
       "exitCode": 0,
       "rawSnippet": "{\"skill\":\"none\"}"
     }
