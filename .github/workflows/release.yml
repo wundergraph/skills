@@ -222,3 +222,68 @@ jobs:
             echo "- **Homebrew**: updated cask"
             echo "- **Scoop**: updated manifest"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-registries:
+    needs: [plan-release, release]
+    if: ${{ needs.plan-release.outputs.should_release == 'true' }}
+    runs-on: ubuntu-latest
+    # Runs in the release environment (main only) so Tessl and ClawHub tokens are protected
+    # identically to npm trusted publishing, and failed registry uploads can be re-run alone.
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify registry credentials are configured
+        env:
+          TESSL_TOKEN: ${{ secrets.TESSL_TOKEN }}
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          missing=0
+          if [ -z "$TESSL_TOKEN" ]; then
+            echo "::error::Missing TESSL_TOKEN secret in GitHub environment 'release'" >&2
+            missing=1
+          fi
+          if [ -z "$CLAWHUB_TOKEN" ]; then
+            echo "::error::Missing CLAWHUB_TOKEN secret in GitHub environment 'release'" >&2
+            missing=1
+          fi
+          exit "$missing"
+
+      - name: Set up Tessl CLI
+        uses: tesslio/setup-tessl@v2
+        with:
+          token: ${{ secrets.TESSL_TOKEN }}
+
+      - name: Publish to Tessl Registry
+        env:
+          VERSION: ${{ needs.plan-release.outputs.version }}
+          DRY_RUN: ${{ needs.plan-release.outputs.dry_run }}
+        run: |
+          args=(--version "$VERSION" --workspace wundergraph)
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          node packaging/registries/publish-tessl.mjs "${args[@]}"
+
+      - name: Install and authenticate ClawHub CLI
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          npm install -g clawhub@0.28.0
+          clawhub --no-input login --token "$CLAWHUB_TOKEN" --no-browser
+
+      - name: Publish 13 skills to ClawHub (@wundergraph)
+        env:
+          VERSION: ${{ needs.plan-release.outputs.version }}
+          DRY_RUN: ${{ needs.plan-release.outputs.dry_run }}
+        run: |
+          args=(--version "$VERSION" --owner wundergraph --repo "${{ github.repository }}" --ref main --commit "${{ github.sha }}")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          node packaging/registries/publish-clawhub.mjs "${args[@]}"

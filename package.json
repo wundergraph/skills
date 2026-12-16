@@ -27,6 +27,8 @@
     "manifests:generate": "node tooling/generate-manifests.mjs",
     "manifests:check": "node tooling/generate-manifests.mjs --check",
     "packaging:npm": "node packaging/npm/generate-npm-packages.mjs",
+    "publish:tessl": "node packaging/registries/publish-tessl.mjs",
+    "publish:clawhub": "node packaging/registries/publish-clawhub.mjs",
     "release:bump": "node tooling/bump-version.mjs",
     "build:cli": "CGO_ENABLED=0 go build -trimpath -o bin/wg-skills ./cli/cmd/wg-skills",
     "test:cli": "go test ./..."

@@ -43,6 +43,8 @@ The job tags, builds, publishes to npm, and only then runs GoReleaser to publish
 
 GoReleaser pushes the Homebrew cask to `wundergraph/homebrew-tap` and the Scoop manifest to `wundergraph/scoop-bucket` with a short-lived token from the `wundergraph-bot` GitHub App. The job mints it from the organization secrets `APP_CLIENT_ID` and `APP_PRIVATE_KEY`, which are shared with this repository, before it tags, so a missing app installation or key fails the release before anything is public. Dry runs mint it too. Never add a personal access token for the tap or the bucket.
 
+After `release` finishes, the dependent `publish-registries` job (also in environment `release`) publishes `wundergraph/wundergraph` to the **Tessl Registry** (`packaging/registries/publish-tessl.mjs` using `TESSL_TOKEN`) and all 13 skills to **ClawHub** (`packaging/registries/publish-clawhub.mjs` under `@wundergraph` using `CLAWHUB_TOKEN`). Both scripts check whether the target version is already published and skip existing entries, so re-running only the failed `publish-registries` job after a transient registry error is safe without touching npm, GitHub Releases, Homebrew, or Scoop. Dry runs verify both tokens and run both publishers in `--dry-run` mode.
+
 ### One-time setup for the repository owner
 
 1. Before merging the PR that adds trusted publishing, create the environment `release` in the repository settings (or open it, if a workflow run already created it without protection) and set its deployment branches to "Selected branches and tags" with only `main`.
