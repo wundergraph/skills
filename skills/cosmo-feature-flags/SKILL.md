@@ -28,7 +28,7 @@ Ship risky subgraph changes safely behind feature flags with verified compositio
 WG_SKILL=cosmo-feature-flags wg-skills version --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 Before creating new feature flags in production, check current active flag counts against organization limits and prune stale flags first.
 

@@ -1,7 +1,7 @@
 {
   "name": "wundergraph",
   "displayName": "WunderGraph Cosmo & GraphQL",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub (pairs with the wg-skills CLI).",
   "author": {
     "name": "WunderGraph",

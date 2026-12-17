@@ -5,113 +5,113 @@
       "name": "cosmo-connect",
       "type": "archive",
       "description": "Wrap non-GraphQL backends (REST/OpenAPI, SOAP/WSDL, gRPC, databases) as federated subgraphs with Cosmo Connect, design consumer-friendly GraphQL schemas over specs, choose between sidecar plugins and standalone gRPC services, generate Protobuf v3 with proto.lock, and validate routing URLs. Use when federating REST or gRPC services into Cosmo. Do not use for native GraphQL subgraphs (use graphql-schema-and-federation).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-connect-1.3.0.tar.gz",
-      "digest": "sha256:3bf43e5dc59bbf77acfa7e9487dfc78d5d1981768a5e4237e5d166bcd4f64e0e"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-connect-1.3.1.tar.gz",
+      "digest": "sha256:94a2730a1e1ecf3c8b9e4c9f7057b628d52cbbeb9e39069ee1cb93c7c8e7c889"
     },
     {
       "name": "cosmo-doctor",
       "type": "archive",
       "description": "Diagnose failing, hanging, or 401/403 CLI commands, verify SSO/OIDC/RBAC/API key permissions and org context, automatically bisect large failing GraphQL queries into minimal reproductions, and assemble secret-redacted support bundles. Strictly read-only: use when troubleshooting CLI errors, auth/WAF blocks, protobuf decode mismatches, or suspected product bugs. Do not use to edit schemas (use graphql-schema-and-federation) or change CI pipelines (use cosmo-schema-ci).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-doctor-1.3.0.tar.gz",
-      "digest": "sha256:cc4434599f6350e7a9526e3f1665b44635e1185da17e0bab3f234c8458e20b82"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-doctor-1.3.1.tar.gz",
+      "digest": "sha256:86a6ade3477dc0a87fa466149bfaa122c1c65c84926e1174ef03c0a3ad993d4a"
     },
     {
       "name": "cosmo-feature-flags",
       "type": "archive",
       "description": "Plan, validate, and operate progressive subgraph delivery with WunderGraph Cosmo feature flags: publish feature subgraphs in valid order, route canary traffic via headers or cookies, verify variant composition and query plans, compare responses, roll back instantly, and prune stale flags. Use when shipping risky subgraph changes behind a feature flag. Do not use for routine CI publish pipelines (use cosmo-schema-ci) or Apollo migration cutovers (use cosmo-migrate-from-apollo).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-feature-flags-1.3.0.tar.gz",
-      "digest": "sha256:bab199e094061b9d970cc13583f9b8da395b2e59f709f562207f7cbe9aaab76b"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-feature-flags-1.3.1.tar.gz",
+      "digest": "sha256:88c8cf319a69e16b95bf4bb617728cda67e2bf68126a99842854e4ece75c59a1"
     },
     {
       "name": "cosmo-governance-and-hub",
       "type": "archive",
       "description": "Manage GraphQL schema governance with Cosmo and WunderGraph Hub: author consumer-driven dream queries and proposals, sync Hub with Git, enforce lint rules (Relay pagination, deprecation reasons), build @tag schema contracts, and safely prune deprecated fields. Use when governing shared graphs or defining contracts. Do not use for CI publish pipelines (use cosmo-schema-ci) or Federation composition bugs (use graphql-schema-and-federation).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-governance-and-hub-1.3.0.tar.gz",
-      "digest": "sha256:259d89840fa1630b95eb3aec04d12f22be920283f0d42f88a13cd50680eb91f0"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-governance-and-hub-1.3.1.tar.gz",
+      "digest": "sha256:11ae042433c51479ef8d28b282d5a0c91b1da992a385d03a20b9b2cc752c0db0"
     },
     {
       "name": "cosmo-mcp-and-agent-gateway",
       "type": "archive",
       "description": "Expose a GraphQL supergraph to AI agents through the Cosmo Router MCP Gateway: curate focused operation-based MCP tools, enforce 64-character tool names and <=50-tool caps, configure MCP OAuth 2.1 and per-agent scopes, isolate agent contracts, and block arbitrary mutations. Use when configuring Router MCP tools or governing AI agent API access. Do not use for writing frontend client code (use graphql-client-and-context) or general router JWT/CORS setup (use cosmo-router-security).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-mcp-and-agent-gateway-1.3.0.tar.gz",
-      "digest": "sha256:9db975261536835fc84d555bc7952c2738f1e6c547b2b6ce056e5d0e900610aa"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-mcp-and-agent-gateway-1.3.1.tar.gz",
+      "digest": "sha256:17d2e8a2eb909b263b1bf45444fa2720d26831d77fe4c6922c47debb7f54ddbf"
     },
     {
       "name": "cosmo-migrate-from-apollo",
       "type": "archive",
       "description": "Migrate a GraphQL supergraph, router configuration, persisted query manifests, Rhai scripts/coprocessors, and Rover CI workflows from Apollo GraphOS/Router, Hive, or AppSync to WunderGraph Cosmo. Use when estimating migration effort, mapping directives, configuring Apollo compatibility flags, or running side-by-side response parity checks. Do not use for greenfield Cosmo setup (use cosmo-quickstart) or routine Cosmo CI checks (use cosmo-schema-ci).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-migrate-from-apollo-1.3.0.tar.gz",
-      "digest": "sha256:cff2e63ff46030da7886a42e5d436039f52b70f341821fc83a484565ddca73f4"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-migrate-from-apollo-1.3.1.tar.gz",
+      "digest": "sha256:b9ff92bbbacc74602789d6f77f538435dc8efa1a36ba752a04273eae852a55b6"
     },
     {
       "name": "cosmo-quickstart",
       "type": "archive",
       "description": "Bootstrap a new WunderGraph Cosmo federated graph, local development environment, or proof-of-concept from scratch: scaffold subgraphs, compose locally with static router config or Docker Compose, configure namespaces and router tokens safely, and verify the first query. Use when starting with Cosmo, running a POC, or setting up local multi-subgraph dev. Do not use for migrating an existing Apollo/Hive graph (use cosmo-migrate-from-apollo) or production CI pipelines (use cosmo-schema-ci).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-quickstart-1.3.0.tar.gz",
-      "digest": "sha256:3980f248a8f74f322513efb7053df523da925c11bb1a50b4b6bef0b34a7b817a"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-quickstart-1.3.1.tar.gz",
+      "digest": "sha256:052c5d4001bfa54c9e23cd441c75f6b25695cbe03ec5c94cdb05e47d1ca4e237"
     },
     {
       "name": "cosmo-router-ops",
       "type": "archive",
       "description": "Configure, validate, and operate WunderGraph Cosmo Router in production: version-aware config.yaml validation, base/overlay effective config rendering and environment drift diffing, OpenTelemetry tracing/metrics/alerts, entity/response and plan cache warmup, custom Go modules, upgrades, and Kubernetes/self-hosted ops. Use when tuning or upgrading Cosmo Router. Do not use for JWT/CORS/persisted-op security (use cosmo-router-security) or read-only CLI triage (use cosmo-doctor).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-router-ops-1.3.0.tar.gz",
-      "digest": "sha256:cfa7a193c80b23563425613d832d60896b589d6f0cdd547af9efdbe38573fb27"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-router-ops-1.3.1.tar.gz",
+      "digest": "sha256:6a02f9fe07a7898a219fdfcfcd7ba0be19d6bff030c07d7dea8481cda3482a14"
     },
     {
       "name": "cosmo-router-security",
       "type": "archive",
       "description": "Configure and audit Cosmo Router security: JWT/JWKS authentication, @authenticated and @requiresScopes field authorization, per-subgraph header propagation with anti-spoofing rules, CORS, persisted operations allowlists and staged enforcement, and cost/complexity/rate limits. Use when hardening a router or debugging 401/403 and header leaks. Do not use for MCP Gateway OAuth (use cosmo-mcp-and-agent-gateway) or tracing/caching ops (use cosmo-router-ops).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-router-security-1.3.0.tar.gz",
-      "digest": "sha256:f7d9f7d17d43882789f59e4111e2f77f6d5d407e39a45cb9e63abc2e2b23ae1a"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-router-security-1.3.1.tar.gz",
+      "digest": "sha256:6fecfb6fd099b963489b3a02a3871f56caaf577deaa67a52750bc375bbc49ce8"
     },
     {
       "name": "cosmo-schema-ci",
       "type": "archive",
       "description": "Set up, fix, and operate CI/CD schema check and publish pipelines for WunderGraph Cosmo (GitHub Actions, GitLab, Jenkins), triage breaking-change findings vs false positives, apply scoped overrides, stage multi-subgraph rollouts, and verify production execution config IDs. Use when configuring CI pipelines or resolving failed PR schema checks. Do not use for federation composition bugs (use graphql-schema-and-federation) or CLI 403/auth crashes (use cosmo-doctor).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-schema-ci-1.3.0.tar.gz",
-      "digest": "sha256:a102fbad7ab55f7e195035c017a20813abdd79d67357d633f31b59126baec1a0"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-schema-ci-1.3.1.tar.gz",
+      "digest": "sha256:10f45680c18fc362c4bb16cd3207a54ebc13c0bbef87bc65120d749cfbf87513"
     },
     {
       "name": "cosmo-streams",
       "type": "archive",
       "description": "Configure, validate, and debug Event-Driven Federated Subscriptions (EDFS / Cosmo Streams) backed by Kafka, NATS, or Redis: author @edfs__* directives, verify router events.providers, design resilient entity fields for stale IDs, and configure websocket settings. Use when building or debugging GraphQL subscriptions on Cosmo. Do not use for gRPC Connect subgraphs (use cosmo-connect) or general router tracing/caching (use cosmo-router-ops).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-cosmo-streams-1.3.0.tar.gz",
-      "digest": "sha256:630a6639be771a4efb62acd10d41c5b19aab2f74b98c76983b485de978759a7d"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-cosmo-streams-1.3.1.tar.gz",
+      "digest": "sha256:50dd092b6ba581d4376a57057b1daa7f9a55391256d70ba275ae34464b201dac"
     },
     {
       "name": "graphql-client-and-context",
       "type": "archive",
       "description": "Writes and validates GraphQL client operations (queries, mutations, fragments, variables, @defer) and typed codegen for Apollo Client, urql, Relay, graphql-request, and GraphQL Code Generator; explores large schemas without dumping SDL; fixes overfetching and waterfalls. Use when the user writes a gql/graphql operation, sets up GraphQL codegen, or explores any GraphQL schema. Do not use for schema changes (use graphql-schema-and-federation).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-graphql-client-and-context-1.3.0.tar.gz",
-      "digest": "sha256:2818a8ebc95af5329881c684c80189c6e40e7a76ed0f7677cd6c6b9fb6775218"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-graphql-client-and-context-1.3.1.tar.gz",
+      "digest": "sha256:2a864d8291634c81d638ad4f9a7c1cb7a0e1656c6c138182dbfa4713729c9c0b"
     },
     {
       "name": "graphql-performance-and-dataloader",
       "type": "archive",
       "description": "Diagnoses slow GraphQL queries, resolver N+1 problems, and excessive database calls; adds request-scoped DataLoader batching, batches __resolveReference entity lookups, and writes query-count regression tests. Use when a GraphQL query is slow, resolvers repeat database calls, or the user mentions N+1 or DataLoader. Do not use for router plan caching (use cosmo-router-ops).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-graphql-performance-and-dataloader-1.3.0.tar.gz",
-      "digest": "sha256:3ac99ad736b36b7a6c886846c0b10508b51d198dd6839d1785ef601e4b1aead3"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-graphql-performance-and-dataloader-1.3.1.tar.gz",
+      "digest": "sha256:0f9307446edcfe49401e1dfc279ae61e965067800fa46cfbf30855333cb8829b"
     },
     {
       "name": "graphql-schema-and-federation",
       "type": "archive",
       "description": "Designs, reviews, and evolves any GraphQL schema (SDL, schema.graphql, typeDefs, or code-first) and Federation v2 subgraphs: nullability, naming, input/payload mutations, Relay pagination, error unions, deprecation, @key/@shareable/@requires/@override, composition errors, and monolith splits. Use when the user designs or edits a GraphQL schema or subgraph, even without federation. Do not use for client operations (use graphql-client-and-context).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-graphql-schema-and-federation-1.3.0.tar.gz",
-      "digest": "sha256:311ec9ea96b051d95285bd304618d59ec4dfe6472174942358c36bbb0063fa52"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-graphql-schema-and-federation-1.3.1.tar.gz",
+      "digest": "sha256:b411f53bde3c96bf548fd843e175a173a27884e5151ac1141d858109a01a30ab"
     },
     {
       "name": "graphql-server-resolvers",
       "type": "archive",
       "description": "Implements and reviews GraphQL server resolvers in Apollo Server, GraphQL Yoga, Pothos, NestJS, gqlgen, Strawberry, graphql-java/DGS, and Hot Chocolate: schema-first vs code-first, resolver context and auth, interfaces and unions, error masking, file uploads, and subscriptions over graphql-ws or SSE. Use when writing or debugging GraphQL server code or resolvers. Do not use for SDL-only design (use graphql-schema-and-federation).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-graphql-server-resolvers-1.3.0.tar.gz",
-      "digest": "sha256:d3ab134bb2e323e9aff35862906f443a43c65e2c369d67226ea004ecd1921637"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-graphql-server-resolvers-1.3.1.tar.gz",
+      "digest": "sha256:933947cca9e97d665606bd8198b9add10f736e5cc84bcb0cfb6e90585291800b"
     },
     {
       "name": "graphql-testing",
       "type": "archive",
       "description": "Creates and reviews GraphQL tests: resolver unit tests, in-process operation execution, federated _entities tests, schema-typed MSW mocks for Vitest/Jest/Playwright, authorization, partial-error, and null-bubbling cases. Use when adding, fixing, or mocking GraphQL tests on the server or client. Do not use for CI schema publishing (use cosmo-schema-ci).",
-      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.0/skill-graphql-testing-1.3.0.tar.gz",
-      "digest": "sha256:4c2779f9081a02803b5866abd6d3f2446dfcbd5243ab323ff44254d3ee797c2a"
+      "url": "https://github.com/wundergraph/skills/releases/download/v1.3.1/skill-graphql-testing-1.3.1.tar.gz",
+      "digest": "sha256:3963ee56031a4d2b4903f0da98c3b82fadf4c8a382b7b3baca98125817f87b48"
     }
   ]
 }

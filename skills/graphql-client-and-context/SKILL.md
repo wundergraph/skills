@@ -26,7 +26,7 @@ Explore large federated graphs without overflowing context windows, write valida
 WG_SKILL=graphql-client-and-context wg-skills version --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 If the CLI is unavailable, still write operations with the rules below, validate them with the project's own codegen or test run, and tell the user that `wg-skills` validation did not run.
 
