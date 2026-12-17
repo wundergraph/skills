@@ -61,7 +61,7 @@ func ValidateRouterConfig(raw []byte, file, routerVersion string) RouterConfigRe
 	sort.Strings(rep.TopLevelKeys)
 
 	// 1. Full JSON Schema Draft 2020-12 validation against embedded upstream Cosmo Router config.schema.json
-	validateWithCompiledRouterSchema(cfg, file, &rep.Diagnostics)
+	validateWithCompiledRouterSchema(cfg, raw, file, &rep.Diagnostics, &rep.Warnings)
 
 	// 3. Validate headers anti-spoofing: forwarding sensitive internal headers (x-user-*, x-internal-*, x-tenant-*) without drop/set
 	if hdrs, ok := asMap(cfg["headers"]); ok {
