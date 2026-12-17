@@ -32,7 +32,7 @@ Optional offline checks (skip if the CLI is not installed, and say so):
 WG_SKILL=graphql-server-resolvers wg-skills version --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 ## Decision Tree
 
