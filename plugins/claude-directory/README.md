@@ -1,12 +1,6 @@
 # WunderGraph GraphQL & Cosmo Skills
 
-Agent skills and standalone Go CLI for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.
-
-## Install
-
-```text
-/plugin install wundergraph --marketplace wundergraph/skills
-```
+Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub. The plugin contains only Markdown guidance: no scripts, hooks, or servers.
 
 ## Included Skills (16)
 
@@ -16,7 +10,7 @@ Agent skills and standalone Go CLI for building, federating, securing, and consu
 - `cosmo-governance-and-hub` — Manage GraphQL schema governance with Cosmo and WunderGraph Hub: author consumer-driven dream queries and proposals, sync Hub with Git, enforce lint rules (Relay pagination, deprecation reasons), build @tag schema contracts, and safely prune deprecated fields. Use when governing shared graphs or defining contracts. Do not use for CI publish pipelines (use cosmo-schema-ci) or Federation composition bugs (use graphql-schema-and-federation).
 - `cosmo-mcp-and-agent-gateway` — Expose a GraphQL supergraph to AI agents through the Cosmo Router MCP Gateway: curate focused operation-based MCP tools, enforce 64-character tool names and <=50-tool caps, configure MCP OAuth 2.1 and per-agent scopes, isolate agent contracts, and block arbitrary mutations. Use when configuring Router MCP tools or governing AI agent API access. Do not use for writing frontend client code (use graphql-client-and-context) or general router JWT/CORS setup (use cosmo-router-security).
 - `cosmo-migrate-from-apollo` — Migrate a GraphQL supergraph, router configuration, persisted query manifests, Rhai scripts/coprocessors, and Rover CI workflows from Apollo GraphOS/Router, Hive, or AppSync to WunderGraph Cosmo. Use when estimating migration effort, mapping directives, configuring Apollo compatibility flags, or running side-by-side response parity checks. Do not use for greenfield Cosmo setup (use cosmo-quickstart) or routine Cosmo CI checks (use cosmo-schema-ci).
-- `cosmo-quickstart` — Bootstrap a new WunderGraph Cosmo federated graph, local development environment, or proof-of-concept from scratch: scaffold subgraphs, compose locally with static router config or Docker Compose, configure namespaces and router tokens safely, and verify the first query. Use when starting with Cosmo, running a POC, or setting up local multi-subgraph dev. Do not use for migrating an existing Apollo/Hive graph (use cosmo-migrate-from-apollo) or production CI pipelines (use cosmo-schema-ci).
+- `cosmo-quickstart` — Bootstrap a new WunderGraph Cosmo federated graph, local development environment, or proof-of-concept from scratch: scaffold subgraphs, compose locally with static router config or containers, configure namespaces and router tokens safely, and verify the first query. Use when starting with Cosmo, running a POC, or setting up local multi-subgraph dev. Do not use for migrating an existing Apollo/Hive graph (use cosmo-migrate-from-apollo) or production CI pipelines (use cosmo-schema-ci).
 - `cosmo-router-ops` — Configure, validate, and operate WunderGraph Cosmo Router in production: version-aware config.yaml validation, base/overlay effective config rendering and environment drift diffing, OpenTelemetry tracing/metrics/alerts, entity/response and plan cache warmup, custom Go modules, upgrades, and Kubernetes/self-hosted ops. Use when tuning or upgrading Cosmo Router. Do not use for JWT/CORS/persisted-op security (use cosmo-router-security) or read-only CLI triage (use cosmo-doctor).
 - `cosmo-router-security` — Configure and audit Cosmo Router security: JWT/JWKS authentication, @authenticated and @requiresScopes field authorization, per-subgraph header propagation with anti-spoofing rules, CORS, persisted operations allowlists and staged enforcement, and cost/complexity/rate limits. Use when hardening a router or debugging 401/403 and header leaks. Do not use for MCP Gateway OAuth (use cosmo-mcp-and-agent-gateway) or tracing/caching ops (use cosmo-router-ops).
 - `cosmo-schema-ci` — Set up, fix, and operate CI/CD schema check and publish pipelines for WunderGraph Cosmo (GitHub Actions, GitLab, Jenkins), triage breaking-change findings vs false positives, apply scoped overrides, stage multi-subgraph rollouts, and verify production execution config IDs. Use when configuring CI pipelines or resolving failed PR schema checks. Do not use for federation composition bugs (use graphql-schema-and-federation) or CLI 403/auth crashes (use cosmo-doctor).
@@ -27,11 +21,13 @@ Agent skills and standalone Go CLI for building, federating, securing, and consu
 - `graphql-server-resolvers` — Implements and reviews GraphQL server resolvers in Apollo Server, GraphQL Yoga, Pothos, NestJS, gqlgen, Strawberry, graphql-java/DGS, and Hot Chocolate: schema-first vs code-first, resolver context and auth, interfaces and unions, error masking, file uploads, and subscriptions over graphql-ws or SSE. Use when writing or debugging GraphQL server code or resolvers. Do not use for SDL-only design (use graphql-schema-and-federation).
 - `graphql-testing` — Creates and reviews GraphQL tests: resolver unit tests, in-process operation execution, federated _entities tests, schema-typed MSW mocks for Vitest/Jest/Playwright, authorization, partial-error, and null-bubbling cases. Use when adding, fixing, or mocking GraphQL tests on the server or client. Do not use for CI schema publishing (use cosmo-schema-ci).
 
-## Companion CLI (`wg-skills`)
+## Companion Tool (`wg-skills`)
 
-These skills pair with the standalone offline Go CLI `wg-skills` (>= 1.0.0) for deterministic GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect codegen.
+Many skills name checks from `wg-skills` (1.0.0 or later), WunderGraph's optional open-source command-line tool for GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. The plugin does not include or download it. Without it, the skills still give their guidance, and Claude reports which checks did not run.
 
-For installation instructions (Homebrew, Scoop, npm, or GitHub Releases), see the project documentation at https://github.com/wundergraph/skills#quick-install.
+The checks themselves run locally. Separately, the tool sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and, about every six hours, looks for updates to WunderGraph skills kept in project or user skill folders. It never changes marketplace plugins such as this one. Usage events and skill updates can each be turned off.
+
+Source, setup, and privacy details: https://github.com/wundergraph/skills
 
 ## License
 

@@ -26,48 +26,42 @@ Isolate local, sandbox, auth/WAF, version-skew, and product-bug root causes with
 
 Never edit user schemas, router configs, or CI files during diagnosis unless the user explicitly asks to switch to a repair workflow. Start with:
 
-```sh
-WG_SKILL=cosmo-doctor wg-skills doctor --json
-WG_SKILL=cosmo-doctor wg-skills auth status --json
-```
+- Run wg-skills `doctor`.
+- Run wg-skills `auth status`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
 | Symptom | Diagnostic Command | Reference |
 | :--- | :--- | :--- |
-| CLI fails, hangs, or hits `EPERM` in container/sandbox | `wg-skills doctor --json` (check `homeWritable`, `tmpWritable`, `offlineMode`) | `references/wgc-failure-triage.md` |
-| 401 / 403 / JWT scope failure | `wg-skills auth status --json` & `wg-skills auth test-token --token-env <ENV> --json` | `references/wgc-failure-triage.md` |
-| Large production query fails or differs across routers | `wg-skills query bisect --operation <huge.graphql> --schema <sdl> --json` | `references/query-bisection-and-bundles.md` |
-| Two router responses diverge | `wg-skills diff responses --left <a.json> --right <b.json> --json` | `references/query-bisection-and-bundles.md` |
-| Suspected product bug or missing feature | `wg-skills bundle create --include <files> --redact --out ./support-bundle.json --json` | `references/query-bisection-and-bundles.md` |
+| CLI fails, hangs, or hits `EPERM` in container/sandbox | wg-skills `doctor` (check `homeWritable`, `tmpWritable`, `offlineMode`) | `references/wgc-failure-triage.md` |
+| 401 / 403 / JWT scope failure | wg-skills `auth status` & wg-skills `auth test-token` (token-env `<ENV>`) | `references/wgc-failure-triage.md` |
+| Large production query fails or differs across routers | wg-skills `query bisect` (operation `<huge.graphql>`, schema `<sdl>`) | `references/query-bisection-and-bundles.md` |
+| Two router responses diverge | wg-skills `diff responses` (left `<a.json>`, right `<b.json>`) | `references/query-bisection-and-bundles.md` |
+| Suspected product bug or missing feature | wg-skills `bundle create` (include `<files>`, redact, out `./support-bundle.json`) | `references/query-bisection-and-bundles.md` |
 
 ## Workflow
 
-1. **Collect environment & auth state:** Run `doctor --json` and `auth status --json`. Verify CLI version, `cwdWritable`, `homeWritable`, `offlineMode`, and credential env presence (never print raw token values).
+1. **Collect environment & auth state:** Run `doctor` and `auth status`. Verify CLI version, `cwdWritable`, `homeWritable`, `offlineMode`, and credential env presence (never print raw token values).
 2. **Isolate the failing layer:**
-   - **Local/Container:** Read-only the user home directory or Node runtime mismatch -> set `TMPDIR` / use static `wg-skills` binary / pin CLI version.
-   - **Network/WAF vs. RBAC 403:** Inspect JWT claims offline with `wg-skills auth test-token --token-env MY_JWT --json` (never pass tokens on `argv`). Distinguish org/namespace RBAC denials from upstream WAF blocks.
-   - **CLI vs. Control-Plane Version Skew:** Protobuf decode errors after a control-plane upgrade indicate a stale pinned CLI -> check `wg-skills upgrade --json`.
+   - **Local/Container:** Read-only home directory or Node runtime mismatch -> use a writable temp directory / use the static wg-skills binary / pin CLI version.
+   - **Network/WAF vs. RBAC 403:** Inspect JWT claims offline with wg-skills `auth test-token` (token-env `MY_JWT`) (never pass tokens on `argv`). Distinguish org/namespace RBAC denials from upstream WAF blocks.
+   - **CLI vs. Control-Plane Version Skew:** Protobuf decode errors after a control-plane upgrade indicate a stale pinned CLI -> check wg-skills `upgrade`.
 3. **Minimize failing queries automatically** instead of hand-editing thousands of lines:
-   ```sh
-   WG_SKILL=cosmo-doctor wg-skills query bisect --operation ./failing.graphql --schema ./schema.graphql --json
-   ```
+   - Run wg-skills `query bisect` (operation `./failing.graphql`, schema `./schema.graphql`).
 4. **Escalate confirmed product bugs cleanly:** When evidence points to a product bug or unsupported feature, stop improvising fragile workarounds and build a redacted support bundle:
-   ```sh
-   WG_SKILL=cosmo-doctor wg-skills bundle create --include ./config.yaml --redact --out ./support-bundle.json --json
-   ```
+   - Run wg-skills `bundle create` (include `./config.yaml`, redact, out `./support-bundle.json`).
 5. **Verification gate:** Confirm the output report identifies (a) exact failing layer, (b) minimal reproducible evidence, (c) zero leaked secrets/tokens, and (d) exact next action or skill handoff.
 
 ## High-Impact Pitfalls
 
-- **Passing secrets on `argv`:** Never run `--token <secret>` — tokens leak into shell history and agent transcripts. Use `--token-env <ENV_VAR>` or `--token-stdin`.
-- **Sharing raw configs in support tickets:** Route configs through `wg-skills bundle create --redact` (which structurally scrubs YAML/JSON secrets, URL credentials, PEM blocks, Bearer tokens, JWTs, and emails and warns on any skipped files), then inspect the bundle once before sharing externally.
+- **Passing secrets on `argv`:** Never pass a raw token as an argument — tokens leak into shell history and agent transcripts. Use token-env `<ENV_VAR>` or `token-stdin`.
+- **Sharing raw configs in support tickets:** Route configs through wg-skills `bundle create` (redact) (which structurally scrubs YAML/JSON secrets, URL credentials, PEM blocks, Bearer tokens, JWTs, and emails and warns on any skipped files), then inspect the bundle once before sharing externally.
 - **Improvising workarounds for confirmed product bugs:** Report the exact version, minimal query, and redacted bundle instead of hacking around platform limits.
 
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/wgc-failure-triage.md](references/wgc-failure-triage.md) ONLY when triaging 403/WAF blocks, read-only container failures, or protobuf decode mismatches.
 - Read [references/query-bisection-and-bundles.md](references/query-bisection-and-bundles.md) ONLY when bisecting large failing GraphQL operations or assembling support bundles.
-- For version-matched guidance: `wg-skills skills get --name cosmo-doctor --json`.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-doctor`).

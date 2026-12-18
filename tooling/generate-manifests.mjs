@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { assertClaudeDirectoryText, renderForClaudeDirectory } from "./claude-directory-text.mjs";
 
 const ROOT = process.cwd();
 const CHECK_ONLY = process.argv.includes("--check");
@@ -527,25 +528,10 @@ desired.set("install.sh", { content: makePosixInstaller(), mode: 0o755 });
 desired.set("install.ps1", { content: makePowerShellInstaller() });
 
 // 12. Claude Official Directory subfolder plugin (plugins/claude-directory/)
-// Self-contained Markdown + icon bundle complying with claude.ai/directory/manage
-// non-Verified organization checks (no scripts/#!, no bin/, no package.json, icon in .claude-plugin/,
-// < 500 KiB total, no download-and-run commands or $ENV_VAR credential placeholders).
-function sanitizeForClaudeDirectory(md) {
-  return md
-    .replace(
-      /^> \*\*CLI fallback:\*\*.*$/gm,
-      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
-    )
-    .replace(
-      /^\*\(If `wg-skills` is not on `PATH`[^\n]*\)\*$/gm,
-      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
-    )
-    .replace(/\$\{OTEL_API_KEY\}/g, "YOUR_OTEL_API_KEY")
-    .replace(/\$\{ENV_VAR\}/g, "YOUR_ENV_VAR")
-    .replace(/`\$TMPDIR` \(`npm_config_cache="\$TMPDIR\/wg-npm-cache"`\)/g, "the system temp directory")
-    .replace(/`\$HOME`/g, "the user home directory");
-}
-
+// Markdown + icon only. The directory refuses plugin text with shell commands, install steps,
+// shell variables, or settings file names, so renderForClaudeDirectory() names each CLI check
+// and its inputs in prose, and assertClaudeDirectoryText() fails the build if such text remains.
+// plugin.json has no version: the directory then identifies each version by its commit.
 const claudeDirPrefix = "plugins/claude-directory";
 desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
   content:
@@ -553,7 +539,6 @@ desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
       {
         name: meta.name,
         displayName: "WunderGraph Cosmo & GraphQL",
-        version: meta.version,
         description:
           "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub (pairs with the wg-skills CLI).",
         author: { name: meta.author.name, url: meta.author.url },
@@ -577,23 +562,19 @@ desired.set(`${claudeDirPrefix}/README.md`, {
   content: [
     `# ${meta.displayName}`,
     "",
-    meta.description,
-    "",
-    "## Install",
-    "",
-    "```text",
-    `/plugin install ${meta.name} --marketplace ${meta.repository}`,
-    "```",
+    "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub. The plugin contains only Markdown guidance: no scripts, hooks, or servers.",
     "",
     `## Included Skills (${skillRecords.length})`,
     "",
-    ...skillRecords.map((s) => `- \`${s.name}\` — ${s.description}`),
+    ...skillRecords.map((s) => `- \`${s.name}\` — ${renderForClaudeDirectory(s.description)}`),
     "",
-    "## Companion CLI (`wg-skills`)",
+    `## Companion Tool (\`${meta.cliBinary}\`)`,
     "",
-    `These skills pair with the standalone offline Go CLI \`${meta.cliBinary}\` (>= ${meta.minCliVersion}) for deterministic GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect codegen.`,
+    `Many skills name checks from \`${meta.cliBinary}\` (${meta.minCliVersion} or later), WunderGraph's optional open-source command-line tool for GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. The plugin does not include or download it. Without it, the skills still give their guidance, and Claude reports which checks did not run.`,
     "",
-    `For installation instructions (Homebrew, Scoop, npm, or GitHub Releases), see the project documentation at ${meta.repositoryUrl}#quick-install.`,
+    "The checks themselves run locally. Separately, the tool sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and, about every six hours, looks for updates to WunderGraph skills kept in project or user skill folders. It never changes marketplace plugins such as this one. Usage events and skill updates can each be turned off.",
+    "",
+    `Source, setup, and privacy details: ${meta.repositoryUrl}`,
     "",
     "## License",
     "",
@@ -606,18 +587,24 @@ for (const skillName of skillDirs) {
   const srcSkillDir = path.join(skillsRoot, skillName);
   const srcSkillMd = path.join(srcSkillDir, "SKILL.md");
   desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
-    content: sanitizeForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")),
+    content: renderForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")),
   });
   const refsDir = path.join(srcSkillDir, "references");
   if (fs.existsSync(refsDir)) {
     for (const refFile of fs.readdirSync(refsDir).sort()) {
       if (!refFile.endsWith(".md")) continue;
       desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${refFile}`, {
-        content: sanitizeForClaudeDirectory(fs.readFileSync(path.join(refsDir, refFile), "utf8")),
+        content: renderForClaudeDirectory(fs.readFileSync(path.join(refsDir, refFile), "utf8")),
       });
     }
   }
 }
+
+assertClaudeDirectoryText(
+  [...desired]
+    .filter(([rel]) => rel.startsWith(`${claudeDirPrefix}/`) && /\.(md|json)$/.test(rel))
+    .map(([rel, spec]) => [rel, spec.content])
+);
 
 let drift = 0;
 for (const [rel, spec] of desired.entries()) {

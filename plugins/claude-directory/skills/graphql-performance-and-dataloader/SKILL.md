@@ -27,11 +27,9 @@ Measure first, batch the resolvers that fan out, and lock the fix in with a test
 
 In a federated graph, also check how many subgraph fetches and entity hops the operation needs (optional, offline):
 
-```sh
-WG_SKILL=graphql-performance-and-dataloader wg-skills plan --dir ./subgraphs --operation ./slow-query.graphql --json
-```
+- Run wg-skills `plan` (dir `./subgraphs`, operation `./slow-query.graphql`).
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 

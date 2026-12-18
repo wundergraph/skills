@@ -22,5 +22,5 @@
 ## 5. Staged Shared-Type Rollouts (`@inaccessible`)
 - When adding a new shared type or field across multiple subgraphs that deploy independently:
   1. Add the field with `@inaccessible` in every participating subgraph first.
-  2. Verify composition passes (`wg-skills router compose --dir ./subgraphs --json`).
+  2. Verify composition passes (wg-skills `router compose` (dir `./subgraphs`)).
   3. Deploy all subgraphs, then remove `@inaccessible` in a follow-up PR.

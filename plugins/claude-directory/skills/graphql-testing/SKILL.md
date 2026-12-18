@@ -30,7 +30,7 @@ Test GraphQL at the layer where the behaviour lives, execute real operations in-
 | SDL change | Breaking-change diff plus operation validation (below) | — |
 | N+1 regression | Statement-count test | Use `graphql-performance-and-dataloader` |
 
-Use the project's existing test runner (Vitest, Jest, `go test`, pytest, JUnit, xUnit). Do not add a new one.
+Use the project's existing test runner (Vitest, Jest, Go's standard test runner, pytest, JUnit, xUnit). Do not add a new one.
 
 ## Rules
 
@@ -46,20 +46,14 @@ Use the project's existing test runner (Vitest, Jest, `go test`, pytest, JUnit, 
 
 1. Write the operation the test will run in a `.graphql` file or a tagged string, with named operations and typed variables.
 2. Validate it against the schema before running tests (optional, offline):
-   ```sh
-   WG_SKILL=graphql-testing wg-skills query validate --schema ./schema.graphql --operation ./tests/get-order.graphql --variables ./tests/vars.json --json
-   ```
+   - Run wg-skills `query validate` (schema `./schema.graphql`, operation `./tests/get-order.graphql`, variables `./tests/vars.json`).
    For a directory of test or client operations:
-   ```sh
-   WG_SKILL=graphql-testing wg-skills operations validate --schema ./schema.graphql --ops-dir ./tests/operations --json
-   ```
+   - Run wg-skills `operations validate` (schema `./schema.graphql`, ops-dir `./tests/operations`).
 3. Write the test with the recipe for the framework, run it, and check that it fails when the behaviour is broken (remove the auth check or the field, and confirm the test catches it).
 4. For SDL changes, diff the old and new schema and test every operation that touches a dangerous or breaking change:
-   ```sh
-   WG_SKILL=graphql-testing wg-skills schema check --base ./schema.base.graphql --candidate ./schema.graphql --json
-   ```
+   - Run wg-skills `schema check` (base `./schema.base.graphql`, candidate `./schema.graphql`).
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## High-Impact Pitfalls
 

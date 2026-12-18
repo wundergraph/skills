@@ -3,10 +3,8 @@
 ## 1. Local Single-Subgraph Substitution
 Full-stack developers can test a local subgraph change against the rest of the federated graph without publishing to a shared dev environment:
 1. Keep snapshots of sibling subgraph SDLs in `./subgraphs/`.
-2. Run local composition with `--override`:
-   ```sh
-   wg-skills router compose --dir ./subgraphs --override accounts=./local-accounts.graphql --out-sdl ./local-supergraph.graphql --json
-   ```
+2. Run local composition with `override`:
+   - Run wg-skills `router compose` (dir `./subgraphs`, override `accounts=./local-accounts.graphql`, out-sdl `./local-supergraph.graphql`).
 3. Verify client queries and query plans against the overridden graph before pushing a PR.
 
 ## 2. Namespace Strategy
