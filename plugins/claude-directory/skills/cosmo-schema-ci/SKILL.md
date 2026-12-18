@@ -26,7 +26,7 @@ Automate PR schema checks, enforce safe `check -> deploy -> publish` ordering, d
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
@@ -64,4 +64,3 @@ Automate PR schema checks, enforce safe `check -> deploy -> publish` ordering, d
 
 - Read [references/ci-pipeline-patterns.md](references/ci-pipeline-patterns.md) ONLY when structuring multi-subgraph batch publishing, path filters, or static-config ID hygiene.
 - Read [references/breaking-change-triage.md](references/breaking-change-triage.md) ONLY when evaluating scoped overrides, traffic windows, or publish races.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-schema-ci`).

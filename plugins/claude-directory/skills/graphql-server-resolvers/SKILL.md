@@ -30,7 +30,7 @@ Optional offline checks (skip if the CLI is not available, and say so):
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 

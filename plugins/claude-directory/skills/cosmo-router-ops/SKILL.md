@@ -26,7 +26,7 @@ Validate router configurations deterministically before deployment, eliminate He
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
@@ -62,4 +62,3 @@ Validate router configurations deterministically before deployment, eliminate He
 
 - Read [references/observability-and-caching.md](references/observability-and-caching.md) ONLY when configuring dual OTel exporters, Datadog/New Relic/Dynatrace metrics, Redis/Valkey caching, or plan-cache warmers.
 - Read [references/modules-upgrades-and-k8s.md](references/modules-upgrades-and-k8s.md) ONLY when building custom Go router modules, retiring forks, tuning K8s probes/HPA, or upgrading self-hosted deployments.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-router-ops`).

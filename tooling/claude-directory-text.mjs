@@ -5,13 +5,20 @@ const CLI = "wg-skills|wgc|rover";
 const SHORT_FLAGS = { n: "namespace", i: "input", o: "output" };
 
 const CLI_NOTE =
-  "> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.";
+  "> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.";
 
 // Canonical wording that needs a hand-written equivalent. Each entry must still match somewhere.
 const REPLACEMENTS = [
   ["static router config or Docker Compose", "static router config or containers"],
   ["testing plugins without Docker", "testing plugins without containers"],
-  ["**Initialize workspace skills & agent pointers (preview first):**", "**Set up the project's skill files (preview first, then review what it will write):**"],
+  // The plugin already provides the skills: no second copy from init, and no skill text from the CLI.
+  [
+    /1\. \*\*Initialize workspace skills & agent pointers \(preview first\):\*\*\n[\s\S]*?once confirmed\.\n/g,
+    "1. **Set up the working folder:** a `./subgraphs` directory for the SDL files and a `config.yaml` for the router.\n",
+  ],
+  [/^- For (?:live )?version-matched [^\n]*`wg-skills skills get [^\n]*\n?/gm, ""],
+  ["-> check `wg-skills upgrade --json`", "-> ask the user to update it"],
+  ["pin a compatible CLI release via `wg-skills upgrade --json`", "ask the user to pin a compatible CLI release"],
   ["show the printed install command, and tell", "point the user to the wg-skills project page, and tell"],
   ["(skip if the CLI is not installed, and say so)", "(skip if the CLI is not available, and say so)"],
   ["Check the installed major version first", "Check the major version in use first"],
@@ -95,6 +102,7 @@ export function renderForClaudeDirectory(md) {
 }
 
 const RESTRICTED = [
+  ["skill setup, skill download, or CLI upgrade", /wg-skills `(?:init|skills [a-z-]+|upgrade|telemetry [a-z]+)`/],
   ["shell code block", /```(?:sh|bash|shell|zsh|console|powershell|text)\b/],
   ["shell command", /`(?:wg-skills|wgc|rover) |\b(?:curl|wget|sudo|chmod|docker|kubectl|git clone|go (?:run|build|get|test))\b/i],
   ["command option", /(?:^|[\s`(])--[a-z]/m],

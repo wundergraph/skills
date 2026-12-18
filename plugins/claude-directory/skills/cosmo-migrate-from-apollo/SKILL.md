@@ -25,7 +25,7 @@ Inventory an existing Apollo (or Hive/AppSync) setup, flag compatibility gaps up
 
 - Run wg-skills `migrate scan` (dir `.`).
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 Review `data.subgraphFiles`, `data.findings[]` (especially `severity: "gap"` items like Rhai scripts, coprocessors, `@composeDirective`, and `@cost`), `data.roverToWgcMap`, and `data.recommendedRouterConfig`.
 
@@ -69,4 +69,3 @@ Review `data.subgraphFiles`, `data.findings[]` (especially `severity: "gap"` ite
 
 - Read [references/rover-to-wgc-map.md](references/rover-to-wgc-map.md) ONLY when translating Rover CI scripts or connector subgraphs.
 - Read [references/apollo-router-parity.md](references/apollo-router-parity.md) ONLY when debugging error-shape differences, `subrequest_http_error`, or validation discrepancies.
-- For version-matched rules: wg-skills `skills get` (name `cosmo-migrate-from-apollo`).

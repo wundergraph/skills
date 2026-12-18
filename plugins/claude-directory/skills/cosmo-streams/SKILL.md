@@ -25,7 +25,7 @@ Connect Kafka, NATS, and Redis event streams directly to federated GraphQL subsc
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Workflow
 
@@ -55,4 +55,3 @@ Connect Kafka, NATS, and Redis event streams directly to federated GraphQL subsc
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/edfs-brokers-and-debugging.md](references/edfs-brokers-and-debugging.md) ONLY when configuring Kafka/NATS/Redis message-mapping hooks, auth/filtering hooks, or WebSocket/SSE transport migration.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-streams`).

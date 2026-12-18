@@ -29,7 +29,7 @@ Never edit user schemas, router configs, or CI files during diagnosis unless the
 - Run wg-skills `doctor`.
 - Run wg-skills `auth status`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
@@ -47,7 +47,7 @@ Never edit user schemas, router configs, or CI files during diagnosis unless the
 2. **Isolate the failing layer:**
    - **Local/Container:** Read-only home directory or Node runtime mismatch -> use a writable temp directory / use the static wg-skills binary / pin CLI version.
    - **Network/WAF vs. RBAC 403:** Inspect JWT claims offline with wg-skills `auth test-token` (token-env `MY_JWT`) (never pass tokens on `argv`). Distinguish org/namespace RBAC denials from upstream WAF blocks.
-   - **CLI vs. Control-Plane Version Skew:** Protobuf decode errors after a control-plane upgrade indicate a stale pinned CLI -> check wg-skills `upgrade`.
+   - **CLI vs. Control-Plane Version Skew:** Protobuf decode errors after a control-plane upgrade indicate a stale pinned CLI -> ask the user to update it.
 3. **Minimize failing queries automatically** instead of hand-editing thousands of lines:
    - Run wg-skills `query bisect` (operation `./failing.graphql`, schema `./schema.graphql`).
 4. **Escalate confirmed product bugs cleanly:** When evidence points to a product bug or unsupported feature, stop improvising fragile workarounds and build a redacted support bundle:
@@ -64,4 +64,3 @@ Never edit user schemas, router configs, or CI files during diagnosis unless the
 
 - Read [references/wgc-failure-triage.md](references/wgc-failure-triage.md) ONLY when triaging 403/WAF blocks, read-only container failures, or protobuf decode mismatches.
 - Read [references/query-bisection-and-bundles.md](references/query-bisection-and-bundles.md) ONLY when bisecting large failing GraphQL operations or assembling support bundles.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-doctor`).

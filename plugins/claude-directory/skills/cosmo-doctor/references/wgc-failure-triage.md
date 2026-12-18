@@ -7,4 +7,4 @@
 
 ## 2. Read-Only Containers & Version Skew
 - **Read-only home directory:** In non-root CI containers, ensure cache dirs redirect to the system temp directory or use the standalone Go `wg-skills` binary which gracefully degrades on read-only home directory.
-- **Protobuf decode errors / crashes after upgrades:** Indicates CLI version drift relative to the control plane; pin a compatible CLI release via wg-skills `upgrade`.
+- **Protobuf decode errors / crashes after upgrades:** Indicates CLI version drift relative to the control plane; ask the user to pin a compatible CLI release.
