@@ -24,49 +24,41 @@ Harden internet-facing and internal federated graphs deterministically with veri
 
 ## Step 0: Preflight Check
 
-```sh
-WG_SKILL=cosmo-router-security wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
 | Task | Command | Reference (Load Only If Needed) |
 | :--- | :--- | :--- |
-| Audit router config for header spoofing & hardcoded secrets | `wg-skills router config validate --file ./config.yaml --json` | `references/auth-and-headers.md` |
-| Audit `@authenticated` / `@requiresScopes` coverage & unprotected mutations | `wg-skills auth scopes --schema ./schema.graphql --require-mutation-auth --json` | `references/auth-and-headers.md` |
-| Decode JWT header/claims/scopes offline | `wg-skills auth test-token --token-env TEST_JWT --json` | `references/auth-and-headers.md` |
-| Hash client operations / convert Apollo PQ manifest | `wg-skills operations hash --ops-dir ./operations --json` | `references/persisted-ops-and-demand-control.md` |
+| Audit router config for header spoofing & hardcoded secrets | wg-skills `router config validate` (file `./config.yaml`) | `references/auth-and-headers.md` |
+| Audit `@authenticated` / `@requiresScopes` coverage & unprotected mutations | wg-skills `auth scopes` (schema `./schema.graphql`, require-mutation-auth) | `references/auth-and-headers.md` |
+| Decode JWT header/claims/scopes offline | wg-skills `auth test-token` (token-env `TEST_JWT`) | `references/auth-and-headers.md` |
+| Hash client operations / convert Apollo PQ manifest | wg-skills `operations hash` (ops-dir `./operations`) | `references/persisted-ops-and-demand-control.md` |
 
 ## Workflow
 
 1. **Audit schema authorization coverage:**
-   ```sh
-   WG_SKILL=cosmo-router-security wg-skills auth scopes --schema ./client.graphql --require-mutation-auth --json
-   ```
+   - Run wg-skills `auth scopes` (schema `./client.graphql`, require-mutation-auth).
    - Exit `3` (`AUTH_COVERAGE_FAILED`): inspect `error.diagnostics[]` for every unprotected `Mutation` root field and add `@authenticated` or `@requiresScopes`.
 2. **Validate router YAML security rules (headers, CORS, JWKS, secrets):**
-   ```sh
-   WG_SKILL=cosmo-router-security wg-skills router config validate --file ./config.yaml --json
-   ```
+   - Run wg-skills `router config validate` (file `./config.yaml`).
    - Exit `3` (`ROUTER_CONFIG_INVALID`): immediately fix `ROUTER_HEADER_SPOOFING_RISK` (never propagate wildcard `.*` or client-supplied `x-internal-*`/`x-user-*` headers) and `ROUTER_HARDCODED_EXPORTER_SECRET`.
 3. **Generate & verify persisted operation allowlists:**
-   ```sh
-   WG_SKILL=cosmo-router-security wg-skills operations validate --schema ./client.graphql --ops-dir ./operations --json
-   WG_SKILL=cosmo-router-security wg-skills operations hash --ops-dir ./operations --json
-   ```
+   - Run wg-skills `operations validate` (schema `./client.graphql`, ops-dir `./operations`).
+   - Run wg-skills `operations hash` (ops-dir `./operations`).
    Roll out persisted operations per client in stages: `log_unknown` first -> monitor misses -> switch to strict enforcement (`security.block_non_persisted_operations.enabled: true`).
-4. **Closed-loop verification gate:** Confirm `router config validate --json`, `auth scopes --require-mutation-auth --json`, and `operations validate --json` all exit `0`.
+4. **Closed-loop verification gate:** Confirm `router config validate`, `auth scopes` (require-mutation-auth), and `operations validate` all exit `0`.
 
 ## High-Impact Pitfalls
 
 - **Propagating internal headers directly from untrusted clients:** Rules like `op: propagate, matching: ".*"` or `named: "x-user-id"` allow callers to spoof identity headers. Always allowlist safe client headers explicitly and set trusted identity headers from verified JWT claims (`op: set`).
 - **Assuming persisted operation hashes alone stop scraping:** Knowing a hash still lets an attacker execute that allowlisted operation; combine persisted operations with short-lived client tokens, rate limits, and cost controls on public graphs.
-- **Passing raw tokens on CLI flags:** Always pass JWTs via `--token-env <ENV_VAR>` or `--token-stdin`.
+- **Passing raw tokens on CLI flags:** Always pass JWTs via token-env `<ENV_VAR>` or `token-stdin`.
 
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/auth-and-headers.md](references/auth-and-headers.md) ONLY when configuring JWKS/JWK `use` checks, per-subgraph header allowlists, or CORS rules.
 - Read [references/persisted-ops-and-demand-control.md](references/persisted-ops-and-demand-control.md) ONLY when planning staged persisted-operation enforcement or cost/complexity rate limits.
-- For version-matched guidance: `wg-skills skills get --name cosmo-router-security --json`.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-router-security`).

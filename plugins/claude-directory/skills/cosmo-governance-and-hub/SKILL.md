@@ -23,11 +23,9 @@ Enforce consistent API standards across teams with automated linting, tag-based 
 
 ## Step 0: Preflight & Entitlement Awareness
 
-```sh
-WG_SKILL=cosmo-governance-and-hub wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 Before recommending plan-gated controls (such as custom check-extension webhooks or extended traffic retention windows), confirm the organization's plan tier instead of assuming enterprise features are active.
 
@@ -35,38 +33,36 @@ Before recommending plan-gated controls (such as custom check-extension webhooks
 
 | Task | Command | Reference (Load Only If Needed) |
 | :--- | :--- | :--- |
-| Validate a consumer "dream query" & locate missing fields | `wg-skills query validate --dir ./subgraphs --operation ./dream.graphql --json` | `references/proposals-and-hub-sync.md` |
-| Enforce house schema lint rules (Relay pagination, naming, deprecations) | `wg-skills schema lint --file <sdl> --relay-pagination --json` | `references/proposals-and-hub-sync.md` |
-| Compose & verify a tag-based audience contract | `wg-skills router compose --dir ./subgraphs --tag-exclude internal --out-client-sdl ./public.graphql --json` | `references/contracts-and-pruning.md` |
-| Check safe deletion of a subgraph | `wg-skills subgraph check --dir ./subgraphs --delete <subgraph> --json` | `references/contracts-and-pruning.md` |
-| Verify deprecation / removal PR safety | `wg-skills schema check --base <v1> --candidate <v2> --json` | `references/contracts-and-pruning.md` |
+| Validate a consumer "dream query" & locate missing fields | wg-skills `query validate` (dir `./subgraphs`, operation `./dream.graphql`) | `references/proposals-and-hub-sync.md` |
+| Enforce house schema lint rules (Relay pagination, naming, deprecations) | wg-skills `schema lint` (file `<sdl>`, relay-pagination) | `references/proposals-and-hub-sync.md` |
+| Compose & verify a tag-based audience contract | wg-skills `router compose` (dir `./subgraphs`, tag-exclude `internal`, out-client-sdl `./public.graphql`) | `references/contracts-and-pruning.md` |
+| Check safe deletion of a subgraph | wg-skills `subgraph check` (dir `./subgraphs`, delete `<subgraph>`) | `references/contracts-and-pruning.md` |
+| Verify deprecation / removal PR safety | wg-skills `schema check` (base `<v1>`, candidate `<v2>`) | `references/contracts-and-pruning.md` |
 
 ## Workflow
 
 1. **Consumer-driven schema proposal loop:**
-   - Validate the consumer's dream query (`wg-skills query validate --dir ./subgraphs --operation ./dream.graphql --json`) to identify exact missing fields.
-   - Look up the owning subgraph (`wg-skills graph owners --dir ./subgraphs --coordinate <Type> --json`).
+   - Validate the consumer's dream query (wg-skills `query validate` (dir `./subgraphs`, operation `./dream.graphql`)) to identify exact missing fields.
+   - Look up the owning subgraph (wg-skills `graph owners` (dir `./subgraphs`, coordinate `<Type>`)).
    - Draft the minimal SDL addition in the owning subgraph and verify both `schema lint` and `router compose` exit `0`.
 2. **Audience contracts (`@tag` filtering):**
    - Tag internal or partner-scoped fields with `@tag(name: "internal")` / `@tag(name: "partner")`.
    - Run an offline contract pre-check:
-     ```sh
-     WG_SKILL=cosmo-governance-and-hub wg-skills router compose --dir ./subgraphs --tag-exclude internal --json
-     ```
-   - Inspect `data.excludedFields[]` and `data.clientSdl` to verify tagged types and fields are excluded before creating the production contract via `wgc contract create`.
+     - Run wg-skills `router compose` (dir `./subgraphs`, tag-exclude `internal`).
+   - Inspect `data.excludedFields[]` and `data.clientSdl` to verify tagged types and fields are excluded before creating the production contract via wgc `contract create`.
 3. **Deprecation & graph pruning lifecycle:**
    - First PR: annotate target fields with `@deprecated(reason: "Use <newField>; scheduled removal YYYY-MM")` and confirm `schema lint` passes.
-   - Removal PR: confirm zero usage across the full retention window, run `wg-skills subgraph check --dir ./subgraphs --delete <sg>` (or `schema check`), and open the cleanup PR only after traffic verification.
-4. **Closed-loop verification gate:** Confirm `schema lint --json` and `router compose --json` both exit `0` with zero unexpected excluded-field leaks.
+   - Removal PR: confirm zero usage across the full retention window, run wg-skills `subgraph check` (dir `./subgraphs`, delete `<sg>`) (or `schema check`), and open the cleanup PR only after traffic verification.
+4. **Closed-loop verification gate:** Confirm `schema lint` and `router compose` both exit `0` with zero unexpected excluded-field leaks.
 
 ## High-Impact Pitfalls
 
-- **Deleting a subgraph without checking cross-subgraph `@external` dependencies:** Always simulate removal with `wg-skills subgraph check --dir ./subgraphs --delete <name> --json` first; removing the sole owner of an `@external` field breaks composition (`FED_EXTERNAL_WITHOUT_OWNER`).
+- **Deleting a subgraph without checking cross-subgraph `@external` dependencies:** Always simulate removal with wg-skills `subgraph check` (dir `./subgraphs`, delete `<name>`) first; removing the sole owner of an `@external` field breaks composition (`FED_EXTERNAL_WITHOUT_OWNER`).
 - **Missing `@deprecated(reason: ...)`:** Always include a migration replacement and timeline so consumers and automated pruning tools know when removal is safe.
-- **Unbounded list fields on root `Query`:** Enforce Relay cursor pagination (`first`/`after` + `Connection`/`Edge`/`PageInfo`) with `--relay-pagination`.
+- **Unbounded list fields on root `Query`:** Enforce Relay cursor pagination (`first`/`after` + `Connection`/`Edge`/`PageInfo`) with `relay-pagination`.
 
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/proposals-and-hub-sync.md](references/proposals-and-hub-sync.md) ONLY when structuring Hub Git sync, proposal-to-PR workflows, or check extensions.
 - Read [references/contracts-and-pruning.md](references/contracts-and-pruning.md) ONLY when designing multi-audience tag contracts or automated unused-field removal PRs.
-- For version-matched guidance: `wg-skills skills get --name cosmo-governance-and-hub --json`.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-governance-and-hub`).

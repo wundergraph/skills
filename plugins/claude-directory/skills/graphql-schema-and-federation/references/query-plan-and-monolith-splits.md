@@ -1,6 +1,6 @@
 # Query Plan Analysis & Monolith Decomposition
 
-## 1. Reading `wg-skills plan --json`
+## 1. Reading wg-skills `plan`
 - `fetchCount`: Total subgraph HTTP/gRPC round-trips planned for the operation.
 - `entityHops`: Dependent `_entities` or `@requires` fetches that execute sequentially after an upstream fetch.
 - `subgraphsTouched`: Distinct subgraphs involved in resolving the selection set.
@@ -9,9 +9,7 @@
 ## 2. Comparing Variants Before Shipping (`plan diff`)
 Run a deterministic diff across representative operations before committing a field move:
 
-```sh
-wg-skills plan diff --dir ./subgraphs --override orders=./orders-candidate.graphql --ops-dir ./operations --json
-```
+- Run wg-skills `plan diff` (dir `./subgraphs`, override `orders=./orders-candidate.graphql`, ops-dir `./operations`).
 
 Look for `"verdict": "improved"` (negative `fetchDelta` or `hopDelta`) and zero `"regressed"` operations.
 
@@ -20,5 +18,5 @@ Look for `"verdict": "improved"` (negative `fetchDelta` or `hopDelta`) and zero 
 2. **Co-locate hot join fields:** Use `plan diff` to verify that moving a field does not introduce extra entity hops on high-traffic queries.
 3. **Staged ownership transfer with `@override`:**
    - Implement the field in the new subgraph with `@override(from: "monolith")`.
-   - Verify composition and response parity (`wg-skills diff responses --left ./monolith-resp.json --right ./cosmo-resp.json --json`).
+   - Verify composition and response parity (wg-skills `diff responses` (left `./monolith-resp.json`, right `./cosmo-resp.json`)).
    - Remove the field from the monolith only after traffic cutover is verified.

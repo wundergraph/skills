@@ -23,11 +23,9 @@ Turn OpenAPI/REST and gRPC services into typed, federated Cosmo subgraphs withou
 
 ## Step 0: Preflight Check
 
-```sh
-WG_SKILL=cosmo-connect wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree: Sidecar Plugin vs. Standalone gRPC Service
 
@@ -39,24 +37,16 @@ WG_SKILL=cosmo-connect wg-skills version --json
 ## Workflow
 
 1. **Generate a consumer-friendly GraphQL SDL skeleton from OpenAPI (preview first):**
-   ```sh
-   WG_SKILL=cosmo-connect wg-skills connect openapi-to-sdl --file ./openapi.yaml --out-sdl ./subgraphs/payments.graphql --dry-run --json
-   ```
+   - Run wg-skills `connect openapi-to-sdl` (file `./openapi.yaml`, out-sdl `./subgraphs/payments.graphql`, dry-run).
    Refine the generated SDL for GraphQL consumers (clean camelCase fields, proper `@key(fields: "id")` entities, nullable error-tolerant fields) instead of blindly mirroring raw REST paths.
 2. **Validate Cosmo Connect gRPC compatibility and routing URL:**
-   ```sh
-   WG_SKILL=cosmo-connect wg-skills connect check --schema ./subgraphs/payments.graphql --routing-url dns:///payments:50051 --mode standalone-grpc --json
-   ```
+   - Run wg-skills `connect check` (schema `./subgraphs/payments.graphql`, routing-url `dns:///payments:50051`, mode `standalone-grpc`).
    - Exit `3` (`CONNECT_VALIDATION_FAILED`): fix `CONNECT_GRPC_ROUTING_URL_SCHEME` (`http://` -> `dns:///`) or remove unsupported `Subscription` root fields (`CONNECT_GRPC_SUBSCRIPTION_UNSUPPORTED`).
 3. **Compile SDL to deterministic Protobuf v3 + `proto.lock`:**
-   ```sh
-   WG_SKILL=cosmo-connect wg-skills connect sdl-to-proto --schema ./subgraphs/payments.graphql --service PaymentsService --go-package payments/v1 --out-dir ./proto --json
-   ```
-   Always commit `proto.lock` (including `reservedNumbers`) so offline preview regenerations preserve Protobuf field/enum/union numbers and never reuse retired wire tags. Note that `wg-skills connect sdl-to-proto` is an offline pre-check generator with its own lock format; for production Cosmo Router gRPC deployment (`protographic` lock, `mapping.json`, and Go plugin scaffolding), run `wgc grpc-service generate` directly against the SDL.
+   - Run wg-skills `connect sdl-to-proto` (schema `./subgraphs/payments.graphql`, service `PaymentsService`, go-package `payments/v1`, out-dir `./proto`).
+   Always commit `proto.lock` (including `reservedNumbers`) so offline preview regenerations preserve Protobuf field/enum/union numbers and never reuse retired wire tags. Note that wg-skills `connect sdl-to-proto` is an offline pre-check generator with its own lock format; for production Cosmo Router gRPC deployment (`protographic` lock, `mapping.json`, and Go plugin scaffolding), run wgc `grpc-service generate` directly against the SDL.
 4. **Closed-loop verification gate:**
-   ```sh
-   WG_SKILL=cosmo-connect wg-skills router compose --dir ./subgraphs --json
-   ```
+   - Run wg-skills `router compose` (dir `./subgraphs`).
    Confirm both `connect check` and `router compose` exit `0`.
 
 ## High-Impact Pitfalls
@@ -67,5 +57,5 @@ WG_SKILL=cosmo-connect wg-skills version --json
 
 ## References (Load Conditionally, 1 Hop Only)
 
-- Read [references/sidecar-vs-service-and-grpc.md](references/sidecar-vs-service-and-grpc.md) ONLY when deciding plugin architecture, evolving `proto.lock`, or testing plugins without Docker.
-- For version-matched guidance: `wg-skills skills get --name cosmo-connect --json`.
+- Read [references/sidecar-vs-service-and-grpc.md](references/sidecar-vs-service-and-grpc.md) ONLY when deciding plugin architecture, evolving `proto.lock`, or testing plugins without containers.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-connect`).

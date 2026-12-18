@@ -24,13 +24,11 @@ Design clean GraphQL schemas, compose federated subgraphs locally, diagnose comp
 
 Run once at the start of the task:
 
-```sh
-WG_SKILL=graphql-schema-and-federation wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
-If this exits non-zero or reports a version below `1.0.0`, continue with the design rules and pitfalls below, show the printed install command, and tell the user which checks (lint, composition, plan diff) did not run. Never claim a schema composes or lints cleanly without running the check, and do not guess flags or simulate composition by hand.
+If this exits non-zero or reports a version below `1.0.0`, continue with the design rules and pitfalls below, point the user to the wg-skills project page, and tell the user which checks (lint, composition, plan diff) did not run. Never claim a schema composes or lints cleanly without running the check, and do not guess flags or simulate composition by hand.
 
 ## Schema Design Rules (Any GraphQL API, Federated or Not)
 
@@ -47,33 +45,27 @@ If this exits non-zero or reports a version below `1.0.0`, continue with the des
 
 | Task | Primary Command | Load Reference Only If Needed |
 | :--- | :--- | :--- |
-| Compose & validate subgraphs | `wg-skills router compose --dir <dir> --json` | `references/federation-v2-pitfalls.md` when exit `3` reports `FED_*` rules |
-| Lint schema design rules (any single SDL file) | `wg-skills schema lint --file <sdl> --relay-pagination --json` | — |
-| Move fields / split monolith / inspect fetches | `wg-skills plan diff --dir <dir> --override <sg=file> --operation <op> --json` | `references/query-plan-and-monolith-splits.md` when designing staged `@override` |
-| Check impact of deleting a subgraph | `wg-skills subgraph check --dir <dir> --delete <name> --json` | — |
+| Compose & validate subgraphs | wg-skills `router compose` (dir `<dir>`) | `references/federation-v2-pitfalls.md` when exit `3` reports `FED_*` rules |
+| Lint schema design rules (any single SDL file) | wg-skills `schema lint` (file `<sdl>`, relay-pagination) | — |
+| Move fields / split monolith / inspect fetches | wg-skills `plan diff` (dir `<dir>`, override `<sg=file>`, operation `<op>`) | `references/query-plan-and-monolith-splits.md` when designing staged `@override` |
+| Check impact of deleting a subgraph | wg-skills `subgraph check` (dir `<dir>`, delete `<name>`) | — |
 
 ## Workflow
 
 1. **Inspect current ownership before editing:**
-   ```sh
-   WG_SKILL=graphql-schema-and-federation wg-skills graph owners --dir ./subgraphs --json
-   ```
+   - Run wg-skills `graph owners` (dir `./subgraphs`).
 2. **Compose locally to establish baseline (or reproduce errors):**
-   ```sh
-   WG_SKILL=graphql-schema-and-federation wg-skills router compose --dir ./subgraphs --json
-   ```
+   - Run wg-skills `router compose` (dir `./subgraphs`).
    - Exit `0`: composition succeeded; check `warnings[]` for silent hazards (`FED_UNUSED_SHAREABLE_VERSION_FLIP`, `FED_ENTITY_NULL_BUBBLE_RISK`).
    - Exit `3` (`COMPOSITION_FAILED`): read `error.diagnostics[]` (`subgraph`, `coordinate`, `rule`, `hint`). Never treat exit `3` as a tool crash.
-   - Exit `2` (`UNKNOWN_FLAG` / `MISSING_REQUIRED_FLAG`): run `wg-skills schema router compose --json`.
+   - Exit `2` (`UNKNOWN_FLAG` / `MISSING_REQUIRED_FLAG`): run wg-skills `schema router compose`.
 3. **Apply minimal, targeted SDL fixes** in the owning subgraph file(s).
 4. **Verify query-plan impact** whenever moving fields, changing `@key`/`@requires`, or splitting a monolith:
-   ```sh
-   WG_SKILL=graphql-schema-and-federation wg-skills plan diff --dir ./subgraphs --override orders=./orders-candidate.graphql --operation ./query.graphql --json
-   ```
+   - Run wg-skills `plan diff` (dir `./subgraphs`, override `orders=./orders-candidate.graphql`, operation `./query.graphql`).
 5. **Closed-loop verification gate (offline pre-check before `wgc`):**
-   - Re-run `wg-skills router compose --dir ./subgraphs --json` (offline Federation v2 pre-check) and confirm exit `0` with zero errors.
-   - Run `wg-skills schema lint --file <modified.graphql> --json` and confirm exit `0`.
-   - For authoritative production router execution configs, follow up with `wgc router compose` or `wgc subgraph check`.
+   - Re-run wg-skills `router compose` (dir `./subgraphs`) (offline Federation v2 pre-check) and confirm exit `0` with zero errors.
+   - Run wg-skills `schema lint` (file `<modified.graphql>`) and confirm exit `0`.
+   - For authoritative production router execution configs, follow up with wgc `router compose` or wgc `subgraph check`.
    - Report the exact subgraphs modified, rules resolved, and any heuristic fetch/hop delta from `plan diff`.
 
 ## High-Impact Pitfalls
@@ -81,10 +73,10 @@ If this exits non-zero or reports a version below `1.0.0`, continue with the des
 - **Unused `@shareable` definition silently promotes Fed1 → Fed2:** Declaring `directive @shareable` in a Fed1 subgraph without using it flips the subgraph into Federation v2, breaking all unannotated duplicate fields. Either remove the unused directive definition or explicitly adopt `@link(url: "https://specs.apollo.dev/federation/v2.5", ...)` and annotate shared fields.
 - **Shared `input` types intersect across subgraphs:** Optional input fields present in only one subgraph are silently dropped from the supergraph. Keep shared inputs identical across subgraphs or scope input names per subgraph.
 - **`@requires` and `@provides` require matching `@external`:** Every field referenced in `@requires(fields: "...")` or `@provides(fields: "...")` must be declared `@external` on the target type in that subgraph.
-- **Product-gap escalation:** If a graph depends on unsupported custom directive retention (e.g., `@composeDirective`), do not invent fake router flags — collect a redacted bundle via `wg-skills bundle create --redact --json` and escalate clearly.
+- **Product-gap escalation:** If a graph depends on unsupported custom directive retention (e.g., `@composeDirective`), do not invent fake router flags — collect a redacted bundle via wg-skills `bundle create` (redact) and escalate clearly.
 
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/federation-v2-pitfalls.md](references/federation-v2-pitfalls.md) ONLY when diagnosing `FED_*` composition diagnostics or entity null-bubbling.
 - Read [references/query-plan-and-monolith-splits.md](references/query-plan-and-monolith-splits.md) ONLY when planning monolith decomposition, staged `@override`, or fetch-count optimization.
-- For live version-matched reference details: `wg-skills skills get --name graphql-schema-and-federation --json`.
+- For live version-matched reference details: wg-skills `skills get` (name `graphql-schema-and-federation`).

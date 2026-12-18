@@ -24,30 +24,24 @@ Ship risky subgraph changes safely behind feature flags with verified compositio
 
 ## Step 0: Preflight & Plan-Limit Check
 
-```sh
-WG_SKILL=cosmo-feature-flags wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 Before creating new feature flags in production, check current active flag counts against organization limits and prune stale flags first.
 
 ## Workflow
 
 1. **Validate feature-flag composition and rollout order offline:**
-   ```sh
-   WG_SKILL=cosmo-feature-flags wg-skills feature-flag plan --dir ./subgraphs --override orders=./orders-beta.graphql --flag orders-v2 --json
-   ```
-   - Pass `--base-published=false` if the base subgraph has never been published yet — the base subgraph **must** be published at least once before attaching a feature subgraph.
+   - Run wg-skills `feature-flag plan` (dir `./subgraphs`, override `orders=./orders-beta.graphql`, flag `orders-v2`).
+   - Pass base-published `false` if the base subgraph has never been published yet — the base subgraph **must** be published at least once before attaching a feature subgraph.
    - Exit `3` (`COMPOSITION_FAILED`): fix composition errors in the feature subgraph before creating the flag.
 2. **Verify query-plan impact on the flagged variant:**
-   ```sh
-   WG_SKILL=cosmo-feature-flags wg-skills plan diff --dir ./subgraphs --override orders=./orders-beta.graphql --ops-dir ./operations --json
-   ```
+   - Run wg-skills `plan diff` (dir `./subgraphs`, override `orders=./orders-beta.graphql`, ops-dir `./operations`).
 3. **Execute staged canary rollout:**
    - Publish the feature subgraph and attach it to the flag (`orders-v2`).
    - Route canary traffic via header (`X-Feature-Flag: orders-v2`), cookie, or load-balancer percentage split.
-   - Compare responses against baseline (`wg-skills diff responses --left ./base-resp.json --right ./flag-resp.json --json`) and monitor error rates / latency.
+   - Compare responses against baseline (wg-skills `diff responses` (left `./base-resp.json`, right `./flag-resp.json`)) and monitor error rates / latency.
 4. **Promote or roll back instantly:**
    - On regression: disable the feature flag immediately (zero redeployment required).
    - On success: promote the schema to the base subgraph, then prune the retired feature flag so composition stays fast and within flag limits.
@@ -61,4 +55,4 @@ Before creating new feature flags in production, check current active flag count
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/canary-and-cleanup.md](references/canary-and-cleanup.md) ONLY when setting up multi-header routing, response header observability, or bulk stale-flag cleanup.
-- For version-matched guidance: `wg-skills skills get --name cosmo-feature-flags --json`.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-feature-flags`).

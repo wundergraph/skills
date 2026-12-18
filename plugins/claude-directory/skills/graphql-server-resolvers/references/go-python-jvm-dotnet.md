@@ -2,7 +2,7 @@
 
 ## gqlgen (Go, schema-first)
 
-- Edit `schema.graphqls`, then run `go run github.com/99designs/gqlgen generate`. Never edit `generated.go`.
+- Edit `schema.graphqls`, then regenerate the code with gqlgen. Never edit `generated.go`.
 - Force a field resolver (for computed or loaded fields) with `resolver: true` under `models.<Type>.fields.<field>` in `gqlgen.yml`, or by leaving the field off the Go model.
 - Build the server with `handler.New(generated.NewExecutableSchema(generated.Config{Resolvers: &graph.Resolver{}}))` and add transports explicitly (`transport.POST{}`, `transport.Websocket{}` for subscriptions).
 - Put per-request state (user, loaders) in `context.Context` through HTTP middleware, and read it in resolvers with a typed accessor.
@@ -24,7 +24,7 @@ class Order:
 - Build the context per request (`context_getter` in the FastAPI `GraphQLRouter`, or `get_context` in other integrations) with the user and new `DataLoader` instances.
 - Use `strawberry.Private` for fields the resolver needs but the schema must not expose.
 - Add the `MaskErrors` extension to hide unexpected exception messages; raise errors for expected cases with a clear `extensions` code.
-- Export the SDL (`strawberry export-schema app.schema:schema`) and commit it for review and CI.
+- Export the SDL with Strawberry's schema export and commit it for review and CI.
 
 ## graphql-java, Netflix DGS, Spring for GraphQL (JVM)
 

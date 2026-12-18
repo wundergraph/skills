@@ -23,11 +23,9 @@ Connect Kafka, NATS, and Redis event streams directly to federated GraphQL subsc
 
 ## Step 0: Preflight Check
 
-```sh
-WG_SKILL=cosmo-streams wg-skills version --json
-```
+- Run wg-skills `version`.
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Workflow
 
@@ -38,19 +36,13 @@ WG_SKILL=cosmo-streams wg-skills version --json
      - **Redis:** `@edfs__redisSubscribe(channels: ["..."], providerId: "...")` / `@edfs__redisPublish(channel: "...", providerId: "...")`
    - Cosmo EDFS requires a **non-null entity return type** on the `Subscription` root field (`Subscription.orderCreated: Order!`). Keep secondary resolved fields on the entity nullable so stale or deleted entity IDs degrade gracefully instead of crashing active streams.
 2. **Validate EDFS directives against router `events.providers` across EVERY environment:**
-   ```sh
-   WG_SKILL=cosmo-streams wg-skills edfs validate --schema ./subgraphs/events.graphql --router-config ./config.yaml --json
-   ```
+   - Run wg-skills `edfs validate` (schema `./subgraphs/events.graphql`, router-config `./config.yaml`).
    - Exit `3` (`EDFS_VALIDATION_FAILED`): fix every `EDFS_MISSING_PROVIDER`, `EDFS_UNSUPPORTED_DIRECTIVE`, or `EDFS_MISSING_CHANNEL_ARG` (a missing provider ID in staging or prod breaks router config builds!).
 3. **Validate router `websocket` configuration against upstream schema:**
-   ```sh
-   WG_SKILL=cosmo-streams wg-skills router config validate --file ./config.yaml --json
-   ```
+   - Run wg-skills `router config validate` (file `./config.yaml`).
    - Ensures the exact `websocket` top-level key is used (not `websockets` or `web_socket`).
 4. **Closed-loop verification gate:**
-   ```sh
-   WG_SKILL=cosmo-streams wg-skills router compose --dir ./subgraphs --json
-   ```
+   - Run wg-skills `router compose` (dir `./subgraphs`).
    Confirm `edfs validate`, `router config validate`, and `router compose` all exit `0`.
 
 ## High-Impact Pitfalls
@@ -63,4 +55,4 @@ WG_SKILL=cosmo-streams wg-skills version --json
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/edfs-brokers-and-debugging.md](references/edfs-brokers-and-debugging.md) ONLY when configuring Kafka/NATS/Redis message-mapping hooks, auth/filtering hooks, or WebSocket/SSE transport migration.
-- For version-matched guidance: `wg-skills skills get --name cosmo-streams --json`.
+- For version-matched guidance: wg-skills `skills get` (name `cosmo-streams`).

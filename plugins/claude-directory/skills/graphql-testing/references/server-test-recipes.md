@@ -67,11 +67,11 @@ result.ToJson().MatchSnapshot();
 Each entity a subgraph resolves needs a test that the router-style call works:
 
 ```graphql
-query ($representations: [_Any!]!) {
-  _entities(representations: $representations) {
+query {
+  _entities(representations: [{ __typename: "Product", id: "p1" }, { __typename: "Product", id: "missing" }]) {
     ... on Product { id name price }
   }
 }
 ```
 
-Variables: `{"representations": [{"__typename": "Product", "id": "p1"}, {"__typename": "Product", "id": "missing"}]}`. Assert that results come back in representation order, that an unknown key returns `null` (not an error for the whole list), and that the reference resolver batches (one backend call for both).
+Assert that results come back in representation order, that an unknown key returns `null` (not an error for the whole list), and that the reference resolver batches (one backend call for both).
