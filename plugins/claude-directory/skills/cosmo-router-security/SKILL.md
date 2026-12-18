@@ -26,7 +26,7 @@ Harden internet-facing and internal federated graphs deterministically with veri
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 ## Decision Tree
 
@@ -61,4 +61,3 @@ Harden internet-facing and internal federated graphs deterministically with veri
 
 - Read [references/auth-and-headers.md](references/auth-and-headers.md) ONLY when configuring JWKS/JWK `use` checks, per-subgraph header allowlists, or CORS rules.
 - Read [references/persisted-ops-and-demand-control.md](references/persisted-ops-and-demand-control.md) ONLY when planning staged persisted-operation enforcement or cost/complexity rate limits.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-router-security`).

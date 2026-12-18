@@ -26,7 +26,7 @@ Run once at the start of the task:
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 If this exits non-zero or reports a version below `1.0.0`, continue with the design rules and pitfalls below, point the user to the wg-skills project page, and tell the user which checks (lint, composition, plan diff) did not run. Never claim a schema composes or lints cleanly without running the check, and do not guess flags or simulate composition by hand.
 
@@ -79,4 +79,3 @@ If this exits non-zero or reports a version below `1.0.0`, continue with the des
 
 - Read [references/federation-v2-pitfalls.md](references/federation-v2-pitfalls.md) ONLY when diagnosing `FED_*` composition diagnostics or entity null-bubbling.
 - Read [references/query-plan-and-monolith-splits.md](references/query-plan-and-monolith-splits.md) ONLY when planning monolith decomposition, staged `@override`, or fetch-count optimization.
-- For live version-matched reference details: wg-skills `skills get` (name `graphql-schema-and-federation`).

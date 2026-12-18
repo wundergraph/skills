@@ -25,7 +25,7 @@ Enforce consistent API standards across teams with automated linting, tag-based 
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 Before recommending plan-gated controls (such as custom check-extension webhooks or extended traffic retention windows), confirm the organization's plan tier instead of assuming enterprise features are active.
 
@@ -65,4 +65,3 @@ Before recommending plan-gated controls (such as custom check-extension webhooks
 
 - Read [references/proposals-and-hub-sync.md](references/proposals-and-hub-sync.md) ONLY when structuring Hub Git sync, proposal-to-PR workflows, or check extensions.
 - Read [references/contracts-and-pruning.md](references/contracts-and-pruning.md) ONLY when designing multi-audience tag contracts or automated unused-field removal PRs.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-governance-and-hub`).

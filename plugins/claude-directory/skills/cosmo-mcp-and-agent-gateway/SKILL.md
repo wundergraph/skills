@@ -26,7 +26,7 @@ Expose a curated, safe, least-privilege tool surface from your federated graph t
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 **Version Gate:** Router MCP OAuth 2.1 applies to the **Cosmo Router MCP Gateway** (not the CLI/platform MCP) and requires **Cosmo Router >= 0.308.0**.
 
@@ -61,4 +61,3 @@ Expose a curated, safe, least-privilege tool surface from your federated graph t
 ## References (Load Conditionally, 1 Hop Only)
 
 - Read [references/mcp-tool-curation-and-oauth.md](references/mcp-tool-curation-and-oauth.md) ONLY when designing per-agent OAuth 2.1 scopes, isolated agent routers, or MCP access audit logging.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-mcp-and-agent-gateway`).

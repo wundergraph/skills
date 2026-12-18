@@ -26,7 +26,7 @@ Take a developer from zero to a composed federated graph, validated router confi
 
 - Run wg-skills `doctor`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 Check `data.credentialsStatus` and `data.cliVersion`. Local composition and validation work 100% offline without a Cosmo Cloud account.
 
@@ -40,9 +40,7 @@ Check `data.credentialsStatus` and `data.cliVersion`. Local composition and vali
 
 ## Workflow
 
-1. **Set up the project's skill files (preview first, then review what it will write):**
-   - Run wg-skills `init` (dry-run).
-   Run without `dry-run` once confirmed.
+1. **Set up the working folder:** a `./subgraphs` directory for the SDL files and a `config.yaml` for the router.
 2. **Create or inspect subgraph SDLs** under `./subgraphs/<name>.graphql` using Federation v2 (`extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])`).
 3. **Compose locally and generate client SDL:**
    - Run wg-skills `router compose` (dir `./subgraphs`, out-sdl `./supergraph.graphql`, out-client-sdl `./client.graphql`).
@@ -66,4 +64,3 @@ Check `data.credentialsStatus` and `data.cliVersion`. Local composition and vali
 
 - Read [references/local-dev-and-namespaces.md](references/local-dev-and-namespaces.md) ONLY when structuring multi-environment namespaces or substituting a single local subgraph during full-stack development.
 - Read [references/deployment-models.md](references/deployment-models.md) ONLY when choosing between Cosmo Cloud, Hybrid (self-hosted Router + Cloud Control Plane), and Air-Gapped Self-Hosted.
-- For version-matched guidance: wg-skills `skills get` (name `cosmo-quickstart`).

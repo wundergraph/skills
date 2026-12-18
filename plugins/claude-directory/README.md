@@ -25,7 +25,7 @@ Agent skills for building, federating, securing, and consuming GraphQL APIs with
 
 Many skills name checks from `wg-skills` (1.0.0 or later), WunderGraph's optional open-source command-line tool for GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. The plugin does not include or download it. Without it, the skills still give their guidance, and Claude reports which checks did not run.
 
-The checks themselves run locally. Separately, the tool sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and, about every six hours, looks for updates to WunderGraph skills kept in project or user skill folders. It never changes marketplace plugins such as this one. Usage events and skill updates can each be turned off.
+The checks run locally, and the skills tell Claude to run them in the tool's offline mode, in which it sends and downloads nothing. Outside offline mode, for example when you run the tool yourself, it sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and updates WunderGraph skills kept in project or user skill folders. Both can be turned off, and neither changes marketplace plugins such as this one.
 
 Source, setup, and privacy details: https://github.com/wundergraph/skills
 

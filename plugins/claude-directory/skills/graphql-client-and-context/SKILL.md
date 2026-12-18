@@ -24,7 +24,7 @@ Explore large federated graphs without overflowing context windows, write valida
 
 - Run wg-skills `version`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed and ask for JSON output; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
 
 If the CLI is unavailable, still write operations with the rules below, validate them with the project's own codegen or test run, and tell the user that `wg-skills` validation did not run.
 
@@ -67,4 +67,3 @@ For a single, non-federated schema, pass schema `<schema.graphql>` instead of `d
 
 - Read [references/client-codegen-and-safety.md](references/client-codegen-and-safety.md) ONLY when setting up client codegen, handling unknown enum values, or working with disabled introspection / feature-flagged schemas.
 - Read [references/defer-and-query-efficiency.md](references/defer-and-query-efficiency.md) ONLY when adopting `@defer`, debugging multipart responses, or consolidating waterfall client queries.
-- For version-matched rules: wg-skills `skills get` (name `graphql-client-and-context`).
