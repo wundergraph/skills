@@ -7,5 +7,5 @@
 | **Air-Gapped Self-Hosted** | Customer VPC | Self-hosted Control Plane + ClickHouse + S3/CDN static fallback | Regulated environments with zero external egress. |
 
 ## Air-Gapped Notes
-- Ensure all schema checks, linting, and local composition run offline via `wg-skills`.
+- Ensure all schema checks, linting, and local composition run locally, with wgc `router compose` and the project's own tools.
 - Store versioned static execution configs in object storage as a fallback if routers cannot reach the control plane at boot.

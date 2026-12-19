@@ -1,6 +1,8 @@
 // Renders canonical skill Markdown for the Claude plugin directory, whose policy check refuses
 // shell commands, install steps, shell variables, and settings file names in plugin text.
 
+import { replaceCliChecks, unusedWording } from "./claude-directory-checks.mjs";
+
 const CLI = "wg-skills|wgc|rover";
 const SHORT_FLAGS = { n: "namespace", i: "input", o: "output" };
 
@@ -91,7 +93,7 @@ export function renderForClaudeDirectory(md) {
     if (next !== out) usedReplacements.add(i);
     out = next;
   });
-  return out
+  out = out
     .replace(/^([ ]*)```sh\n([\s\S]*?)^[ ]*```$/gm, (_, indent, body) =>
       body
         .trim()
@@ -106,10 +108,11 @@ export function renderForClaudeDirectory(md) {
       }
       return new RegExp(`^(${CLI}) [a-z]`).test(code) || / --[a-z]/.test(code) ? describeCommand(code) : span;
     });
+  return replaceCliChecks(out);
 }
 
 const RESTRICTED = [
-  ["skill setup, skill download, or CLI upgrade", /wg-skills `(?:init|skills [a-z-]+|upgrade|telemetry [a-z]+)`/],
+  ["wg-skills use, exit code, or output field", /wg-skills|\bexits? `\d|\bdata\.(?!order)[a-z]|diagnostics|>= 1\.0\.0/i],
   ["shell code block", /```(?:sh|bash|shell|zsh|console|powershell|text)\b/],
   ["shell command", /`(?:wg-skills|wgc|rover) |\b(?:curl|wget|sudo|chmod|docker|kubectl|git clone|go (?:run|build|get|test))\b/i],
   ["command option", /(?:^|[\s`(])--[a-z]/m],
@@ -123,6 +126,7 @@ export function assertClaudeDirectoryText(files) {
   REPLACEMENTS.forEach(([from], i) => {
     if (!usedReplacements.has(i)) problems.push(`unused replacement in claude-directory-text.mjs: ${from}`);
   });
+  for (const from of unusedWording()) problems.push(`unused wording in claude-directory-checks.mjs: ${from}`);
   for (const [rel, content] of files) {
     for (const [kind, pattern] of RESTRICTED) {
       const match = content.match(pattern);

@@ -9,13 +9,9 @@ description: >-
   migrating an existing Apollo/Hive graph (use cosmo-migrate-from-apollo) or
   production CI pipelines (use cosmo-schema-ci).
 license: Apache-2.0
-compatibility: >-
-  Works offline for local composition/config with wg-skills >= 1.0.0; optional
-  wgc CLI for Cosmo Cloud onboarding.
 metadata:
   author: wundergraph
   version: "1.0.0"
-  min-cli-version: "1.0.0"
 ---
 
 # WunderGraph Cosmo Quickstart & Local Federated Dev
@@ -24,20 +20,20 @@ Take a developer from zero to a composed federated graph, validated router confi
 
 ## Step 0: Preflight Check
 
-- Run wg-skills `doctor`.
+- Do the **environment check**.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional, separately obtained command-line tool (1.0.0 or later). Use it only if it is already available and the user agrees: before the first check in a conversation, say that it is a local WunderGraph tool and what it will check, and ask. Do not obtain or update it yourself. Run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 on every run so that the tool sends and downloads nothing. Use its built-in command reference only to look up syntax. If it is not available or the user declines, continue with the guidance here and tell the user which checks did not run.
+> **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
 >
 > **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
 
-Check `data.credentialsStatus` and `data.cliVersion`. Local composition and validation work 100% offline without a Cosmo Cloud account.
+Local composition and validation work 100% offline without a Cosmo Cloud account.
 
 ## Decision Tree
 
 | Goal | Path | Reference |
 | :--- | :--- | :--- |
 | Local-only POC / dev (zero login) | Compose subgraphs locally -> validate `config.yaml` -> validate test query | `references/local-dev-and-namespaces.md` |
-| Substitute 1 local subgraph against existing graph | wg-skills `router compose` (dir `./subgraphs`, override `<name>=<local.graphql>`) | `references/local-dev-and-namespaces.md` |
+| Substitute 1 local subgraph against existing graph | **composition check** (SDL files in `./subgraphs`, with candidate `<name>=<local.graphql>`) | `references/local-dev-and-namespaces.md` |
 | Choose Cloud vs. Hybrid vs. Self-Hosted | Review data-flow & air-gap requirements | `references/deployment-models.md` |
 
 ## Workflow
@@ -45,16 +41,24 @@ Check `data.credentialsStatus` and `data.cliVersion`. Local composition and vali
 1. **Set up the working folder:** a `./subgraphs` directory for the SDL files and a `config.yaml` for the router.
 2. **Create or inspect subgraph SDLs** under `./subgraphs/<name>.graphql` using Federation v2 (`extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])`).
 3. **Compose locally and generate client SDL:**
-   - Run wg-skills `router compose` (dir `./subgraphs`, out-sdl `./supergraph.graphql`, out-client-sdl `./client.graphql`).
-   If exit `3`, fix reported diagnostics and re-run until exit `0`.
+   - Do the **composition check** (SDL files in `./subgraphs`, save the composed schema as `./supergraph.graphql`, save the client schema as `./client.graphql`).
+   Fix the reported errors and repeat until there are none.
 4. **Author and validate a minimal router `config.yaml`:**
-   - Run wg-skills `router config validate` (file `./config.yaml`).
+   - Do the **router config check** (for `./config.yaml`).
 5. **Validate a smoke-test query and its query plan:**
-   - Run wg-skills `query validate` (schema `./client.graphql`, operation `./smoke.graphql`).
-   - Run wg-skills `plan` (dir `./subgraphs`, operation `./smoke.graphql`).
+   - Do the **operation check** (schema `./client.graphql`, operation `./smoke.graphql`).
+   - Do the **query plan review** (SDL files in `./subgraphs`, operation `./smoke.graphql`).
 6. **Optional Cloud on-ramp (when ready for Cosmo Studio):**
    - Use distinct, descriptive router token names (never reuse default token names across environments, which causes duplicate-token conflicts).
    - Create isolated namespaces per environment (`dev`, `staging`, `production`) instead of sharing `default`.
+
+## How to Do the Checks
+
+- **Composition check:** Compose all subgraph SDL files. If wgc is available, list them in a graph file and use wgc `router compose`, which works locally; otherwise use the project's own composition command. If there is neither, review the SDL files together: a non-key field defined in two subgraphs needs `@shareable` or `@override`, every field named in `@requires` or `@provides` needs `@external`, same-named types and inputs must agree, and every entity must be reachable through a `@key`. For a candidate file, use it in place of the subgraph's current one. For an excluded tag, confirm that no element with that tag is left in the client schema. The client schema is the composed schema without federation directives and `@inaccessible` elements.
+- **Router config check:** Compare every key in the file with the Cosmo Router configuration schema for the router version in use, including its spelling and nesting. Flag unknown or deprecated keys, literal secrets, wildcard or client-supplied identity headers, missing authentication, timeouts under one second, and placeholder subgraph IDs in static execution configs. Starting the router locally with the file confirms the result.
+- **Operation check:** Validate the operation against the client schema with the project's GraphQL library, code generator, or linter. Check that every field and argument exists, variable types match exactly (including custom scalars), required variables are present, and fragments fit their types. Report missing fields by type and name, and whether the operation uses `@defer`.
+- **Query plan review:** Trace the operation field by field: note which subgraph owns each field, and count the fetches and the entity hops that must wait for an earlier fetch. If a router is running, use its query plan instead of the estimate.
+- **Environment check:** Check the version of the CLI that fails, and whether the working, home, and temp directories are writable and the network is reachable.
 
 ## High-Impact Pitfalls
 

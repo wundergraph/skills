@@ -4,10 +4,10 @@
 Full-stack developers can test a local subgraph change against the rest of the federated graph without publishing to a shared dev environment:
 1. Keep snapshots of sibling subgraph SDLs in `./subgraphs/`.
 2. Run local composition with `override`:
-   - Run wg-skills `router compose` (dir `./subgraphs`, override `accounts=./local-accounts.graphql`, out-sdl `./local-supergraph.graphql`).
+   - Do the **composition check** (SDL files in `./subgraphs`, with candidate `accounts=./local-accounts.graphql`, save the composed schema as `./local-supergraph.graphql`).
 3. Verify client queries and query plans against the overridden graph before pushing a PR.
 
 ## 2. Namespace Strategy
 - Create dedicated namespaces per lifecycle stage (`dev`, `staging`, `production`) instead of relying on `default`.
 - Mirror namespace names cleanly across CI secrets, router tokens, and Helm values.
-- Use label matchers (`team=checkout`, `env=staging`) so federated graphs compose subgraphs deterministically without manual registration drift.
+- Use label matchers (`team=checkout`, `env=staging`) so federated graphs compose subgraphs without manual registration drift.

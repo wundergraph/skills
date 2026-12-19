@@ -8,24 +8,18 @@ description: >-
   when federating REST or gRPC services into Cosmo. Do not use for native
   GraphQL subgraphs (use graphql-schema-and-federation).
 license: Apache-2.0
-compatibility: >-
-  Works 100% offline with wg-skills >= 1.0.0 for OpenAPI-to-SDL, SDL-to-Proto,
-  routing-URL checks, and local composition.
 metadata:
   author: wundergraph
   version: "1.0.0"
-  min-cli-version: "1.0.0"
 ---
 
 # Cosmo Connect: Federate REST, OpenAPI & gRPC Backends
 
 Turn OpenAPI/REST and gRPC services into typed, federated Cosmo subgraphs without writing boilerplate GraphQL servers.
 
-## Step 0: Preflight Check
+## Step 0: Before You Start
 
-- Run wg-skills `version`.
-
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional, separately obtained command-line tool (1.0.0 or later). Use it only if it is already available and the user agrees: before the first check in a conversation, say that it is a local WunderGraph tool and what it will check, and ask. Do not obtain or update it yourself. Run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 on every run so that the tool sends and downloads nothing. Use its built-in command reference only to look up syntax. If it is not available or the user declines, continue with the guidance here and tell the user which checks did not run.
+> **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
 >
 > **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
 
@@ -39,17 +33,24 @@ Turn OpenAPI/REST and gRPC services into typed, federated Cosmo subgraphs withou
 ## Workflow
 
 1. **Generate a consumer-friendly GraphQL SDL skeleton from OpenAPI (preview first):**
-   - Run wg-skills `connect openapi-to-sdl` (file `./openapi.yaml`, out-sdl `./subgraphs/payments.graphql`, dry-run).
+   - Do the **SDL draft from OpenAPI** (for `./openapi.yaml`, save the composed schema as `./subgraphs/payments.graphql`, draft only).
    Refine the generated SDL for GraphQL consumers (clean camelCase fields, proper `@key(fields: "id")` entities, nullable error-tolerant fields) instead of blindly mirroring raw REST paths.
 2. **Validate Cosmo Connect gRPC compatibility and routing URL:**
-   - Run wg-skills `connect check` (schema `./subgraphs/payments.graphql`, routing-url `dns:///payments:50051`, mode `standalone-grpc`).
-   - Exit `3` (`CONNECT_VALIDATION_FAILED`): fix `CONNECT_GRPC_ROUTING_URL_SCHEME` (`http://` -> `dns:///`) or remove unsupported `Subscription` root fields (`CONNECT_GRPC_SUBSCRIPTION_UNSUPPORTED`).
-3. **Compile SDL to deterministic Protobuf v3 + `proto.lock`:**
-   - Run wg-skills `connect sdl-to-proto` (schema `./subgraphs/payments.graphql`, service `PaymentsService`, go-package `payments/v1`, out-dir `./proto`).
-   Always commit `proto.lock` (including `reservedNumbers`) so offline preview regenerations preserve Protobuf field/enum/union numbers and never reuse retired wire tags. Note that wg-skills `connect sdl-to-proto` is an offline pre-check generator with its own lock format; for production Cosmo Router gRPC deployment (`protographic` lock, `mapping.json`, and Go plugin scaffolding), run wgc `grpc-service generate` directly against the SDL.
+   - Do the **Connect compatibility check** (schema `./subgraphs/payments.graphql`, routing URL `dns:///payments:50051`, mode `standalone-grpc`).
+   - If it fails: change an `http://` routing URL to `dns:///`, or remove unsupported `Subscription` root fields.
+3. **Compile SDL to Protobuf v3 + `proto.lock`:**
+   - Do the **Protobuf generation** (schema `./subgraphs/payments.graphql`, service `PaymentsService`, Go package `payments/v1`, save in `./proto`).
+   Always commit `proto.lock` (including `reservedNumbers`) so later generations preserve Protobuf field/enum/union numbers and never reuse retired wire tags.
 4. **Closed-loop verification gate:**
-   - Run wg-skills `router compose` (dir `./subgraphs`).
-   Confirm both `connect check` and `router compose` exit `0`.
+   - Do the **composition check** (SDL files in `./subgraphs`).
+   Confirm both the **Connect compatibility check** and the **composition check** pass.
+
+## How to Do the Checks
+
+- **Composition check:** Compose all subgraph SDL files. If wgc is available, list them in a graph file and use wgc `router compose`, which works locally; otherwise use the project's own composition command. If there is neither, review the SDL files together: a non-key field defined in two subgraphs needs `@shareable` or `@override`, every field named in `@requires` or `@provides` needs `@external`, same-named types and inputs must agree, and every entity must be reachable through a `@key`. For a candidate file, use it in place of the subgraph's current one. For an excluded tag, confirm that no element with that tag is left in the client schema. The client schema is the composed schema without federation directives and `@inaccessible` elements.
+- **SDL draft from OpenAPI:** Read the OpenAPI file and write the SDL: schemas become types, read operations become queries, and write operations become mutations with inputs. Show the draft before saving it.
+- **Connect compatibility check:** Confirm that the schema has no `Subscription` root fields, that every entity has a `@key`, and that a standalone service's routing URL starts with `dns:///` or `static:///`.
+- **Protobuf generation:** Use wgc `grpc-service generate` on the SDL. It writes the Protobuf file, the mapping, and the lock file. If wgc is not available, tell the user that this step needs it.
 
 ## High-Impact Pitfalls
 

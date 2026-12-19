@@ -7,4 +7,4 @@
 ## 2. OAuth 2.1 & Multi-Scope Token Checklist
 1. Confirm target Cosmo Router version is `>= 0.308.0`.
 2. Pass user bearer tokens through from the agent harness rather than sharing a single over-privileged service token across users.
-3. Inspect test JWTs with wg-skills `auth test-token` (token-env `MCP_TEST_JWT`) to verify whether your IdP emits space-delimited `scope` strings or `scp` arrays, and test multi-scope tokens before production rollout.
+3. Inspect test JWTs with the **token claims review** (from environment variable `MCP_TEST_JWT`) to verify whether your IdP emits space-delimited `scope` strings or `scp` arrays, and test multi-scope tokens before production rollout.

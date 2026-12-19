@@ -2,8 +2,8 @@
 
 ## 1. Codegen Without Live Introspection
 When production or staging routers disable introspection (`introspection_enabled: false`):
-1. Export the client schema deterministically:
-   - Run wg-skills `router compose` (dir `./subgraphs`, out-client-sdl `./schema.client.graphql`).
+1. Export the client schema:
+   - Do the **composition check** (SDL files in `./subgraphs`, save the client schema as `./schema.client.graphql`).
 2. Point `graphql-codegen` (`codegen.ts`), Relay Compiler, or Apollo Codegen at `./schema.client.graphql` instead of an HTTP URL.
 3. For feature-flagged schemas, generate against the target variant override (override `orders=./orders-beta.graphql`).
 
@@ -13,4 +13,4 @@ When production or staging routers disable introspection (`introspection_enabled
 
 ## 3. Custom Scalar Variable Precision
 - Never type a `DateTime`, `Date`, `UUID`, or `JSON` input variable as `String` in a `.graphql` operation.
-- Validate both operation syntax and sample variable JSON together with wg-skills `query validate` (operation `<op>`, variables `<vars.json>`).
+- Validate both operation syntax and sample variable JSON together with the **operation check** (operation `<op>`, variables `<vars.json>`).
