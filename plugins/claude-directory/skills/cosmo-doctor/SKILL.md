@@ -4,14 +4,14 @@ description: >-
   Diagnose failing, hanging, or 401/403 CLI commands, verify SSO/OIDC/RBAC/API
   key permissions and org context, automatically bisect large failing GraphQL
   queries into minimal reproductions, and assemble secret-redacted support
-  bundles. Strictly read-only: use when troubleshooting CLI errors, auth/WAF
+  bundles. Edits no project files and writes only the support bundle. Use when troubleshooting CLI errors, auth/WAF
   blocks, protobuf decode mismatches, or suspected product bugs. Do not use to
   edit schemas (use graphql-schema-and-federation) or change CI pipelines (use
   cosmo-schema-ci).
 license: Apache-2.0
 compatibility: >-
-  Works 100% offline with wg-skills >= 1.0.0; strictly read-only diagnostics
-  and redacted bundle generation.
+  Works 100% offline with wg-skills >= 1.0.0; diagnostics edit no project files;
+  writes only a redacted support bundle.
 metadata:
   author: wundergraph
   version: "1.0.0"
@@ -29,7 +29,9 @@ Never edit user schemas, router configs, or CI files during diagnosis unless the
 - Run wg-skills `doctor`.
 - Run wg-skills `auth status`.
 
-> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional offline command-line tool (1.0.0 or later). If it is available, run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 so that the tool sends and downloads nothing; its built-in command reference gives the exact syntax. If it is not available, continue with the guidance here and tell the user which checks did not run.
+> **Using wg-skills:** The wg-skills checks named in this skill belong to WunderGraph's optional, separately obtained command-line tool (1.0.0 or later). Use it only if it is already available and the user agrees: before the first check in a conversation, say that it is a local WunderGraph tool and what it will check, and ask. Do not obtain or update it yourself. Run each check with the inputs listed, ask for JSON output, and set the environment variable WG_OFFLINE to 1 on every run so that the tool sends and downloads nothing. Use its built-in command reference only to look up syntax. If it is not available or the user declines, continue with the guidance here and tell the user which checks did not run.
+>
+> **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
 
 ## Decision Tree
 
