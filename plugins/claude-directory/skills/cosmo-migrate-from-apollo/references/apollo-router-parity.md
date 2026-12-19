@@ -16,6 +16,6 @@ apollo_compatibility_flags:
 ```
 
 ## 2. Common Migration Discrepancies to Verify Early
-- **Custom scalar variables (`String` → `DateTime`):** Run wg-skills `operations validate` (ops-dir `./operations`) to catch operations relying on permissive variable coercion.
+- **Custom scalar variables (`String` → `DateTime`):** Do the **operation set check** (operations in `./operations`) to catch operations relying on permissive variable coercion.
 - **Invalid error locations (`-1`):** Enable `subgraph_error_propagation.omit_locations: true` if legacy Java/JVM subgraphs emit negative line/column numbers.
 - **Rhai scripts & coprocessors:** Map simple header/JWT transformations directly to `headers:` and `authentication:` YAML rules; port custom business logic to a Go router module (`cosmo-router-ops`).

@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { addCheckGuide } from "./claude-directory-checks.mjs";
 import { assertClaudeDirectoryText, renderForClaudeDirectory } from "./claude-directory-text.mjs";
 
 const ROOT = process.cwd();
@@ -540,7 +541,7 @@ desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
         name: meta.name,
         displayName: "WunderGraph Cosmo & GraphQL",
         description:
-          "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub (pairs with the wg-skills CLI).",
+          "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
         author: { name: meta.author.name, url: meta.author.url },
         homepage: meta.homepage,
         repository: meta.repositoryUrl,
@@ -575,21 +576,15 @@ desired.set(`${claudeDirPrefix}/README.md`, {
     "- \"This GraphQL query is slow. Check the resolvers for N+1 database calls and add batching.\"",
     "- \"Check my Cosmo Router `config.yaml` for unsafe header forwarding and missing authentication.\"",
     "",
-    "## Companion Tools",
+    "## Checks",
     "",
-    "The plugin does not include or download any tool, and Claude does not fetch one. The guidance works without them, and Claude reports which checks did not run.",
+    "Each skill explains the checks it uses. Claude does them with tools your project already has, such as its GraphQL linter, code generator, or tests, or by reviewing the files, and tells you which way it did each one.",
     "",
-    `- \`${meta.cliBinary}\` (${meta.minCliVersion} or later) is WunderGraph's optional open-source tool for local GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. If you already have it, Claude asks before using it.`,
-    "- `wgc` is WunderGraph's Cosmo command-line tool. Some Cosmo workflows use it to check or publish schemas, which sends them to the Cosmo control plane you are signed in to. Claude asks before each action that contacts the control plane or changes something there.",
+    "Some Cosmo workflows use `wgc`, WunderGraph's Cosmo command-line tool, if you have it. Its composition check works locally. Checking or publishing a schema sends it to the Cosmo control plane you are signed in to, and Claude asks before each such action.",
     "",
     "## Data & Privacy",
     "",
     "The plugin itself collects no data and contacts no service.",
-    "",
-    `The skills tell Claude to run \`${meta.cliBinary}\` with the environment variable WG_OFFLINE set to 1, in which case it sends and downloads nothing. When you run the tool yourself without that setting, it sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and updates WunderGraph skills kept in project or user skill folders. It never changes marketplace plugins such as this one. To turn off both, set WG_OFFLINE to 1. To turn off only the usage events, set DO_NOT_TRACK to 1. To turn off only the skill updates, set WG_NO_AUTO_UPDATE to 1.`,
-    "",
-    `- What \`${meta.cliBinary}\` collects: ${meta.repositoryUrl}#telemetry--privacy`,
-    "- WunderGraph's website privacy policy: https://wundergraph.com/privacy-policy",
     "",
     "## Support",
     "",
@@ -605,18 +600,13 @@ desired.set(`${claudeDirPrefix}/README.md`, {
 for (const skillName of skillDirs) {
   const srcSkillDir = path.join(skillsRoot, skillName);
   const srcSkillMd = path.join(srcSkillDir, "SKILL.md");
-  desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
-    content: renderForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")),
-  });
   const refsDir = path.join(srcSkillDir, "references");
-  if (fs.existsSync(refsDir)) {
-    for (const refFile of fs.readdirSync(refsDir).sort()) {
-      if (!refFile.endsWith(".md")) continue;
-      desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${refFile}`, {
-        content: renderForClaudeDirectory(fs.readFileSync(path.join(refsDir, refFile), "utf8")),
-      });
-    }
-  }
+  const refFiles = fs.existsSync(refsDir) ? fs.readdirSync(refsDir).filter((f) => f.endsWith(".md")).sort() : [];
+  const references = refFiles.map((f) => renderForClaudeDirectory(fs.readFileSync(path.join(refsDir, f), "utf8")));
+  refFiles.forEach((f, i) => desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${f}`, { content: references[i] }));
+  desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
+    content: addCheckGuide(renderForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")), references),
+  });
 }
 
 assertClaudeDirectoryText(
