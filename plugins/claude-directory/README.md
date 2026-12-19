@@ -5,7 +5,7 @@ Agent skills for building, federating, securing, and consuming GraphQL APIs with
 ## Included Skills (16)
 
 - `cosmo-connect` — Wrap non-GraphQL backends (REST/OpenAPI, SOAP/WSDL, gRPC, databases) as federated subgraphs with Cosmo Connect, design consumer-friendly GraphQL schemas over specs, choose between sidecar plugins and standalone gRPC services, generate Protobuf v3 with proto.lock, and validate routing URLs. Use when federating REST or gRPC services into Cosmo. Do not use for native GraphQL subgraphs (use graphql-schema-and-federation).
-- `cosmo-doctor` — Diagnose failing, hanging, or 401/403 CLI commands, verify SSO/OIDC/RBAC/API key permissions and org context, automatically bisect large failing GraphQL queries into minimal reproductions, and assemble secret-redacted support bundles. Strictly read-only: use when troubleshooting CLI errors, auth/WAF blocks, protobuf decode mismatches, or suspected product bugs. Do not use to edit schemas (use graphql-schema-and-federation) or change CI pipelines (use cosmo-schema-ci).
+- `cosmo-doctor` — Diagnose failing, hanging, or 401/403 CLI commands, verify SSO/OIDC/RBAC/API key permissions and org context, automatically bisect large failing GraphQL queries into minimal reproductions, and assemble secret-redacted support bundles. Edits no project files and writes only the support bundle. Use when troubleshooting CLI errors, auth/WAF blocks, protobuf decode mismatches, or suspected product bugs. Do not use to edit schemas (use graphql-schema-and-federation) or change CI pipelines (use cosmo-schema-ci).
 - `cosmo-feature-flags` — Plan, validate, and operate progressive subgraph delivery with WunderGraph Cosmo feature flags: publish feature subgraphs in valid order, route canary traffic via headers or cookies, verify variant composition and query plans, compare responses, roll back instantly, and prune stale flags. Use when shipping risky subgraph changes behind a feature flag. Do not use for routine CI publish pipelines (use cosmo-schema-ci) or Apollo migration cutovers (use cosmo-migrate-from-apollo).
 - `cosmo-governance-and-hub` — Manage GraphQL schema governance with Cosmo and WunderGraph Hub: author consumer-driven dream queries and proposals, sync Hub with Git, enforce lint rules (Relay pagination, deprecation reasons), build @tag schema contracts, and safely prune deprecated fields. Use when governing shared graphs or defining contracts. Do not use for CI publish pipelines (use cosmo-schema-ci) or Federation composition bugs (use graphql-schema-and-federation).
 - `cosmo-mcp-and-agent-gateway` — Expose a GraphQL supergraph to AI agents through the Cosmo Router MCP Gateway: curate focused operation-based MCP tools, enforce 64-character tool names and <=50-tool caps, configure MCP OAuth 2.1 and per-agent scopes, isolate agent contracts, and block arbitrary mutations. Use when configuring Router MCP tools or governing AI agent API access. Do not use for writing frontend client code (use graphql-client-and-context) or general router JWT/CORS setup (use cosmo-router-security).
@@ -21,13 +21,32 @@ Agent skills for building, federating, securing, and consuming GraphQL APIs with
 - `graphql-server-resolvers` — Implements and reviews GraphQL server resolvers in Apollo Server, GraphQL Yoga, Pothos, NestJS, gqlgen, Strawberry, graphql-java/DGS, and Hot Chocolate: schema-first vs code-first, resolver context and auth, interfaces and unions, error masking, file uploads, and subscriptions over graphql-ws or SSE. Use when writing or debugging GraphQL server code or resolvers. Do not use for SDL-only design (use graphql-schema-and-federation).
 - `graphql-testing` — Creates and reviews GraphQL tests: resolver unit tests, in-process operation execution, federated _entities tests, schema-typed MSW mocks for Vitest/Jest/Playwright, authorization, partial-error, and null-bubbling cases. Use when adding, fixing, or mocking GraphQL tests on the server or client. Do not use for CI schema publishing (use cosmo-schema-ci).
 
-## Companion Tool (`wg-skills`)
+## Example Prompts
 
-Many skills name checks from `wg-skills` (1.0.0 or later), WunderGraph's optional open-source command-line tool for GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. The plugin does not include or download it. Without it, the skills still give their guidance, and Claude reports which checks did not run.
+- "Review `schema.graphql` for nullability, naming, and pagination problems."
+- "My `orders` and `products` subgraphs no longer compose. Find out why and fix the SDL."
+- "This GraphQL query is slow. Check the resolvers for N+1 database calls and add batching."
+- "Check my Cosmo Router `config.yaml` for unsafe header forwarding and missing authentication."
 
-The checks run locally, and the skills tell Claude to run them in the tool's offline mode, in which it sends and downloads nothing. Outside offline mode, for example when you run the tool yourself, it sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and updates WunderGraph skills kept in project or user skill folders. Both can be turned off, and neither changes marketplace plugins such as this one.
+## Companion Tools
 
-Source, setup, and privacy details: https://github.com/wundergraph/skills
+The plugin does not include or download any tool, and Claude does not fetch one. The guidance works without them, and Claude reports which checks did not run.
+
+- `wg-skills` (1.0.0 or later) is WunderGraph's optional open-source tool for local GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect code generation. If you already have it, Claude asks before using it.
+- `wgc` is WunderGraph's Cosmo command-line tool. Some Cosmo workflows use it to check or publish schemas, which sends them to the Cosmo control plane you are signed in to. Claude asks before each action that contacts the control plane or changes something there.
+
+## Data & Privacy
+
+The plugin itself collects no data and contacts no service.
+
+The skills tell Claude to run `wg-skills` with the environment variable WG_OFFLINE set to 1, in which case it sends and downloads nothing. When you run the tool yourself without that setting, it sends WunderGraph usage events without personal data (the command, its result, the platform, and the Cosmo organization ID when signed in to Cosmo Cloud) and updates WunderGraph skills kept in project or user skill folders. It never changes marketplace plugins such as this one. To turn off both, set WG_OFFLINE to 1. To turn off only the usage events, set DO_NOT_TRACK to 1. To turn off only the skill updates, set WG_NO_AUTO_UPDATE to 1.
+
+- What `wg-skills` collects: https://github.com/wundergraph/skills#telemetry--privacy
+- WunderGraph's website privacy policy: https://wundergraph.com/privacy-policy
+
+## Support
+
+Questions and problems: https://github.com/wundergraph/skills/issues
 
 ## License
 
