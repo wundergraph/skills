@@ -1,7 +1,8 @@
 // Renders canonical skill Markdown for the Claude plugin directory, whose policy check refuses
 // shell commands, install steps, shell variables, and settings file names in plugin text.
 
-import { replaceCliChecks, unusedWording } from "./claude-directory-checks.mjs";
+import { CLI_OFFER, replaceCliChecks, unusedWording } from "./claude-directory-checks.mjs";
+import { CLI_SKILL } from "./claude-directory-cli.mjs";
 
 const CLI = "wg-skills|wgc|rover";
 const SHORT_FLAGS = { n: "namespace", i: "input", o: "output" };
@@ -111,6 +112,11 @@ export function renderForClaudeDirectory(md) {
   return replaceCliChecks(out);
 }
 
+// Only the README has install steps, and only the README and the CLI skill describe the CLI.
+const ABOUT_CLI = new RegExp(`/(?:README\\.md|skills/${CLI_SKILL}/SKILL\\.md)$`);
+const CLI_RULES = new Set(["wg-skills use, exit code, or output field", "install step or package manager"]);
+const README_RULES = new Set(["shell code block", "command option"]);
+
 const RESTRICTED = [
   ["wg-skills use, exit code, or output field", /wg-skills|\bexits? `\d|\bdata\.(?!order)[a-z]|diagnostics|>= 1\.0\.0/i],
   ["shell code block", /```(?:sh|bash|shell|zsh|console|powershell|text)\b/],
@@ -129,7 +135,9 @@ export function assertClaudeDirectoryText(files) {
   for (const from of unusedWording()) problems.push(`unused wording in claude-directory-checks.mjs: ${from}`);
   for (const [rel, content] of files) {
     for (const [kind, pattern] of RESTRICTED) {
-      const match = content.match(pattern);
+      if (ABOUT_CLI.test(rel) && CLI_RULES.has(kind)) continue;
+      if (rel.endsWith("/README.md") && README_RULES.has(kind)) continue;
+      const match = content.replace(CLI_OFFER, "").match(pattern);
       if (match) problems.push(`${rel}: ${kind}: ${JSON.stringify(match[0])}`);
     }
   }

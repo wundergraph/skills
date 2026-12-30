@@ -36,11 +36,28 @@ The plugin contains only Markdown guidance: no scripts, hooks, or servers. You n
 - **cosmo-streams:** Build subscriptions on Kafka, NATS, or Redis.
 - **cosmo-doctor:** Diagnose failing commands, access problems, and failing queries.
 
+### Optional tool
+
+- **wg-skills-cli:** Run exact local checks with WunderGraph's command-line tool, if you choose to install it.
+
 ## Checks
 
 Each skill explains the checks it uses. Claude does them with tools your project already has, such as its GraphQL linter, code generator, or tests, or by reviewing the files, and tells you which way it did each one.
 
 Some Cosmo workflows use `wgc`, WunderGraph's Cosmo command-line tool, if you have it. Its composition check works locally. Checking or publishing a schema sends it to the Cosmo control plane you are signed in to, and Claude asks before each such action.
+
+## Optional: Exact Checks with wg-skills
+
+Without a matching tool in your project, Claude does some checks by reading your files. `wg-skills`, WunderGraph's open-source command-line tool, does them exactly, on your machine: composing subgraphs, validating operations and router config, comparing query plans, and more. The skills work without it, and the plugin never installs it. If you want it, install it yourself with one of these:
+
+```sh
+brew install wundergraph/tap/wg-skills
+npm install -g @wundergraph/skills-cli@1.3.0
+```
+
+Then ask Claude to use it, for example: "Compose my subgraphs with wg-skills." The source code is at https://github.com/wundergraph/skills.
+
+**What it sends:** when you run it yourself, `wg-skills` sends usage events without schemas, file paths, or arguments (with your Cosmo organization ID if you are signed in to Cosmo Cloud or have set it) and downloads updates for WunderGraph skills installed outside this plugin. Set `WG_OFFLINE=1` to turn both off. Claude always sets it when it runs the tool for this plugin.
 
 ## Data & Privacy
 

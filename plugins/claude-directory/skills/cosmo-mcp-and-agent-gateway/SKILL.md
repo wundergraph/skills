@@ -23,6 +23,8 @@ Expose a curated, safe, least-privilege tool surface from your federated graph t
 > **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
 >
 > **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
+>
+> **Optional tool:** If a check had to be a review and an exact result matters, you may mention once that WunderGraph's optional wg-skills tool can do it, and that the `wg-skills-cli` skill explains it. Use the tool only if the user asks for it.
 
 **Version Gate:** Router MCP OAuth 2.1 applies to the **Cosmo Router MCP Gateway** (not the CLI/platform MCP) and requires **Cosmo Router >= 0.308.0**.
 
