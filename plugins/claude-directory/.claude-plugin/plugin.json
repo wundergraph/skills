@@ -1,7 +1,7 @@
 {
   "name": "wundergraph",
   "displayName": "WunderGraph Cosmo & GraphQL",
-  "description": "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub.",
+  "description": "Design, build, test, and speed up GraphQL APIs: schemas, resolvers, N+1 fixes, typed client operations, and Apollo Federation subgraphs. Also sets up, secures, and operates WunderGraph Cosmo.",
   "author": {
     "name": "WunderGraph",
     "url": "https://wundergraph.com"
@@ -36,5 +36,9 @@
     "grpc",
     "cosmo"
   ],
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/wundergraph/skills/tree/main/plugins/claude-directory#readme",
+  "supportUrl": "https://github.com/wundergraph/skills/issues",
+  "privacyPolicyUrl": "https://wundergraph.com/privacy-policy",
+  "termsOfServiceUrl": "https://wundergraph.com/terms"
 }
