@@ -3,6 +3,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { addCheckGuide } from "./claude-directory-checks.mjs";
+import { assertClaudeDirectoryText, renderForClaudeDirectory } from "./claude-directory-text.mjs";
 
 const ROOT = process.cwd();
 const CHECK_ONLY = process.argv.includes("--check");
@@ -540,41 +542,56 @@ desired.set("install.sh", { content: makePosixInstaller(), mode: 0o755 });
 desired.set("install.ps1", { content: makePowerShellInstaller() });
 
 // 12. Claude Official Directory subfolder plugin (plugins/claude-directory/)
-// Self-contained Markdown + icon bundle complying with claude.ai/directory/manage
-// non-Verified organization checks (no scripts/#!, no bin/, no package.json, icon in .claude-plugin/,
-// < 500 KiB total, no download-and-run commands or $ENV_VAR credential placeholders).
-function sanitizeForClaudeDirectory(md) {
-  return stampCliVersion(md)
-    .replace(
-      /^> \*\*CLI fallback:\*\*.*$/gm,
-      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
-    )
-    .replace(
-      /^\*\(If `wg-skills` is not on `PATH`[^\n]*\)\*$/gm,
-      `> **CLI install:** Requires \`${meta.cliBinary}\` >= ${meta.minCliVersion} on \`PATH\` (see ${meta.repositoryUrl}#quick-install).`
-    )
-    .replace(/\$\{OTEL_API_KEY\}/g, "YOUR_OTEL_API_KEY")
-    .replace(/\$\{ENV_VAR\}/g, "YOUR_ENV_VAR")
-    .replace(/`\$TMPDIR` \(`npm_config_cache="\$TMPDIR\/wg-npm-cache"`\)/g, "the system temp directory")
-    .replace(/`\$HOME`/g, "the user home directory");
-}
-
+// Markdown + icon only. The directory refuses plugin text with shell commands, install steps,
+// shell variables, or settings file names, so renderForClaudeDirectory() names each CLI check
+// and its inputs in prose, and assertClaudeDirectoryText() fails the build if such text remains.
+// plugin.json has no version: the directory then identifies each version by its commit.
 const claudeDirPrefix = "plugins/claude-directory";
+// Listing cards cut the description after about 110 characters, so the general GraphQL use comes first.
+const CLAUDE_DIR_DESCRIPTION =
+  "Design, build, test, and speed up GraphQL APIs: schemas, resolvers, N+1 fixes, typed client operations, and Apollo Federation subgraphs. Also sets up, secures, and operates WunderGraph Cosmo.";
+// The directory shows the README as the listing page, so each skill gets one short line there.
+const CLAUDE_DIR_SKILLS = {
+  "Any GraphQL project": {
+    "graphql-schema-and-federation": "Design and review schemas and Federation v2 subgraphs, and fix composition errors.",
+    "graphql-server-resolvers": "Write and debug resolvers in Apollo Server, Yoga, Pothos, NestJS, gqlgen, Strawberry, DGS, and Hot Chocolate.",
+    "graphql-performance-and-dataloader": "Find N+1 problems, add DataLoader batching, and guard it with query-count tests.",
+    "graphql-client-and-context": "Write typed operations for Apollo Client, urql, and Relay, and explore large schemas without reading all of them.",
+    "graphql-testing": "Test resolvers, operations, federated entities, and clients with schema-typed mocks.",
+  },
+  "WunderGraph Cosmo": {
+    "cosmo-quickstart": "Start a federated graph and run it locally.",
+    "cosmo-migrate-from-apollo": "Move a supergraph, router config, and CI from Apollo GraphOS, Hive, or AppSync.",
+    "cosmo-schema-ci": "Set up schema checks and publishing in CI, and triage breaking changes.",
+    "cosmo-connect": "Bring REST, gRPC, and SOAP services into the graph.",
+    "cosmo-router-ops": "Configure, observe, and upgrade Cosmo Router.",
+    "cosmo-router-security": "Set up JWT authentication, scopes, header rules, persisted operations, and limits.",
+    "cosmo-mcp-and-agent-gateway": "Expose chosen GraphQL operations to AI agents as MCP tools.",
+    "cosmo-governance-and-hub": "Manage schema proposals, lint rules, and contracts.",
+    "cosmo-feature-flags": "Roll out subgraph changes gradually, and roll them back.",
+    "cosmo-streams": "Build subscriptions on Kafka, NATS, or Redis.",
+    "cosmo-doctor": "Diagnose failing commands, access problems, and failing queries.",
+  },
+};
+const undescribed = skillDirs.filter((name) => !Object.values(CLAUDE_DIR_SKILLS).some((group) => name in group));
+if (undescribed.length > 0) throw new Error(`Add to CLAUDE_DIR_SKILLS: ${undescribed.join(", ")}`);
 desired.set(`${claudeDirPrefix}/.claude-plugin/plugin.json`, {
   content:
     JSON.stringify(
       {
         name: meta.name,
         displayName: "WunderGraph Cosmo & GraphQL",
-        version: meta.version,
-        description:
-          "Agent skills for building, federating, securing, and consuming GraphQL APIs with WunderGraph Cosmo and Hub (pairs with the wg-skills CLI).",
+        description: CLAUDE_DIR_DESCRIPTION,
         author: { name: meta.author.name, url: meta.author.url },
         homepage: meta.homepage,
         repository: meta.repositoryUrl,
         license: meta.license,
         keywords: KEYWORDS,
         icon: "./.claude-plugin/icon.png",
+        documentationUrl: `${meta.repositoryUrl}/tree/main/plugins/claude-directory#readme`,
+        supportUrl: `${meta.repositoryUrl}/issues`,
+        privacyPolicyUrl: "https://wundergraph.com/privacy-policy",
+        termsOfServiceUrl: "https://wundergraph.com/terms",
       },
       null,
       2
@@ -590,23 +607,39 @@ desired.set(`${claudeDirPrefix}/README.md`, {
   content: [
     `# ${meta.displayName}`,
     "",
-    meta.description,
+    "Claude helps you design, build, test, and speed up GraphQL APIs. Five skills work with any GraphQL server or client, with or without federation. Eleven more cover WunderGraph Cosmo, the open-source platform for federated GraphQL.",
     "",
-    "## Install",
+    "The plugin contains only Markdown guidance: no scripts, hooks, or servers. You need no account.",
     "",
-    "```text",
-    `/plugin install ${meta.name} --marketplace ${meta.repository}`,
-    "```",
+    "## Try It",
     "",
-    `## Included Skills (${skillRecords.length})`,
+    "- \"Review `schema.graphql` for nullability, naming, and pagination problems.\"",
+    "- \"This GraphQL query is slow. Check the resolvers for N+1 database calls and add batching.\"",
+    "- \"My `orders` and `products` subgraphs no longer compose. Find out why and fix the SDL.\"",
+    "- \"Write a typed query for the product page, and a test with mocked data.\"",
+    "- \"Check my Cosmo Router `config.yaml` for unsafe header forwarding and missing authentication.\"",
     "",
-    ...skillRecords.map((s) => `- \`${s.name}\` — ${s.description}`),
+    "## Skills",
     "",
-    "## Companion CLI (`wg-skills`)",
+    ...Object.entries(CLAUDE_DIR_SKILLS).flatMap(([group, skills]) => [
+      `### ${group}`,
+      "",
+      ...Object.entries(skills).map(([name, summary]) => `- **${name}:** ${summary}`),
+      "",
+    ]),
+    "## Checks",
     "",
-    `These skills pair with the standalone offline Go CLI \`${meta.cliBinary}\` (>= ${meta.minCliVersion}) for deterministic GraphQL schema linting, Federation v2 composition, query-plan diffs, router config validation, and Cosmo Connect codegen.`,
+    "Each skill explains the checks it uses. Claude does them with tools your project already has, such as its GraphQL linter, code generator, or tests, or by reviewing the files, and tells you which way it did each one.",
     "",
-    `For installation instructions (Homebrew, Scoop, npm, or GitHub Releases), see the project documentation at ${meta.repositoryUrl}#quick-install.`,
+    "Some Cosmo workflows use `wgc`, WunderGraph's Cosmo command-line tool, if you have it. Its composition check works locally. Checking or publishing a schema sends it to the Cosmo control plane you are signed in to, and Claude asks before each such action.",
+    "",
+    "## Data & Privacy",
+    "",
+    "The plugin itself collects no data and contacts no service.",
+    "",
+    "## Support",
+    "",
+    `Questions and problems: ${meta.repositoryUrl}/issues`,
     "",
     "## License",
     "",
@@ -618,19 +651,20 @@ desired.set(`${claudeDirPrefix}/README.md`, {
 for (const skillName of skillDirs) {
   const srcSkillDir = path.join(skillsRoot, skillName);
   const srcSkillMd = path.join(srcSkillDir, "SKILL.md");
-  desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
-    content: sanitizeForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")),
-  });
   const refsDir = path.join(srcSkillDir, "references");
-  if (fs.existsSync(refsDir)) {
-    for (const refFile of fs.readdirSync(refsDir).sort()) {
-      if (!refFile.endsWith(".md")) continue;
-      desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${refFile}`, {
-        content: sanitizeForClaudeDirectory(fs.readFileSync(path.join(refsDir, refFile), "utf8")),
-      });
-    }
-  }
+  const refFiles = fs.existsSync(refsDir) ? fs.readdirSync(refsDir).filter((f) => f.endsWith(".md")).sort() : [];
+  const references = refFiles.map((f) => renderForClaudeDirectory(fs.readFileSync(path.join(refsDir, f), "utf8")));
+  refFiles.forEach((f, i) => desired.set(`${claudeDirPrefix}/skills/${skillName}/references/${f}`, { content: references[i] }));
+  desired.set(`${claudeDirPrefix}/skills/${skillName}/SKILL.md`, {
+    content: addCheckGuide(renderForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")), references),
+  });
 }
+
+assertClaudeDirectoryText(
+  [...desired]
+    .filter(([rel]) => rel.startsWith(`${claudeDirPrefix}/`) && /\.(md|json)$/.test(rel))
+    .map(([rel, spec]) => [rel, spec.content])
+);
 
 let drift = 0;
 for (const [rel, spec] of desired.entries()) {

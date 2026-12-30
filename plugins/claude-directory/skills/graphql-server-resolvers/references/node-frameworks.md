@@ -1,6 +1,6 @@
 # Node.js GraphQL Servers: Apollo Server, Yoga, Pothos, NestJS
 
-Check the installed major version first; APIs below match current majors (Apollo Server 4+, Yoga 5, Pothos 4, `@nestjs/graphql` 12+).
+Check the major version in use first; APIs below match current majors (Apollo Server 4+, Yoga 5, Pothos 4, `@nestjs/graphql` 12+).
 
 ## Apollo Server (schema-first)
 
@@ -16,7 +16,7 @@ const { url } = await startStandaloneServer(server, {
 
 - Resolver signature: `(parent, args, contextValue, info)`.
 - Generate resolver types with GraphQL Code Generator (`typescript` + `typescript-resolvers`, `contextType` and `mappers` set) so parent types match what the parent resolver returns.
-- Unexpected errors: use `formatError` to log the original error and return a generic message with `extensions.code`. Set `includeStacktraceInErrorResponses: false` explicitly if `NODE_ENV` is not `production` in deployed environments.
+- Unexpected errors: use `formatError` to log the original error and return a generic message with `extensions.code`. Set `includeStacktraceInErrorResponses: false` explicitly if deployed environments do not run Node in production mode.
 - Expected client errors: throw `GraphQLError` with `extensions: { code: 'FORBIDDEN' }`, or return a payload union.
 
 ## GraphQL Yoga
@@ -47,7 +47,7 @@ export const schema = builder.toSchema();
 ```
 
 - Print the schema (`printSchema(schema)`) to a committed `schema.graphql` and diff it in CI.
-- The dataloader and Prisma plugins remove most hand-written loaders; prefer them when already installed.
+- The dataloader and Prisma plugins remove most hand-written loaders; prefer them when the project already uses them.
 
 ## NestJS (`@nestjs/graphql`)
 

@@ -7,12 +7,9 @@ description: >-
   query is slow, resolvers repeat database calls, or the user mentions N+1 or
   DataLoader. Do not use for router plan caching (use cosmo-router-ops).
 license: Apache-2.0
-compatibility: >-
-  Framework-agnostic guidance; optional offline query plans with wg-skills >= 1.0.0.
 metadata:
   author: wundergraph
   version: "1.0.0"
-  min-cli-version: "1.0.0"
 ---
 
 # GraphQL Performance: N+1, DataLoader, and Query Cost
@@ -25,13 +22,13 @@ Measure first, batch the resolvers that fan out, and lock the fix in with a test
 2. Count backend calls for that operation: enable SQL logging (Prisma `log: ['query']`, Sequelize `logging`, GORM `Debug()`, SQLAlchemy `echo=True`, EF Core `LogTo`, Hibernate `show_sql`) or read the trace spans. Record the number of statements and the wall time.
 3. The N+1 signature: one query for the list, then one query per item with the same shape and a different ID. With nested lists it multiplies (1 + N + N×M).
 
-In a federated graph, also check how many subgraph fetches and entity hops the operation needs (optional, offline):
+In a federated graph, also check how many subgraph fetches and entity hops the operation needs (optional):
 
-```sh
-WG_SKILL=graphql-performance-and-dataloader wg-skills plan --dir ./subgraphs --operation ./slow-query.graphql --json
-```
+- Do the **query plan review** (SDL files in `./subgraphs`, operation `./slow-query.graphql`).
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
+>
+> **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
 
 ## Decision Tree
 
@@ -40,7 +37,7 @@ WG_SKILL=graphql-performance-and-dataloader wg-skills plan --dir ./subgraphs --o
 | One query per list item in a field resolver | Request-scoped DataLoader keyed by the foreign key | `references/dataloader-by-language.md` |
 | Many `_entities` representations each hit the database | Batch `__resolveReference` through a DataLoader | `references/dataloader-by-language.md` |
 | Resolver loads whole rows or joins that the query never selects | Read the selection set and project or join only what is requested | `references/query-cost-and-projection.md` |
-| Same subgraph called repeatedly across entity hops | Move or `@provides` fields to cut hops | Use `graphql-schema-and-federation` (`plan diff`) |
+| Same subgraph called repeatedly across entity hops | Move or `@provides` fields to cut hops | Use `graphql-schema-and-federation` (**query plan comparison**) |
 | A client can request unbounded lists or deep nesting | Cap page sizes in resolvers; cost limits at the edge | `references/query-cost-and-projection.md` |
 | Router-level caching or plan cache tuning | Hand off | Use `cosmo-router-ops` |
 
@@ -60,6 +57,11 @@ WG_SKILL=graphql-performance-and-dataloader wg-skills plan --dir ./subgraphs --o
 3. Measure again. A list of N items with one child relation should drop from N+1 statements to 2, independent of N.
 4. Add a regression test that executes the operation in-process with a statement counter and asserts the exact count for two different list sizes (for example 3 and 30 items both give 2 statements). See `graphql-testing` for in-process execution.
 5. Report before and after numbers, the loaders added, and any fields left unbatched.
+
+## How to Do the Checks
+
+- **Query plan review:** Trace the operation field by field: note which subgraph owns each field, and count the fetches and the entity hops that must wait for an earlier fetch. If a router is running, use its query plan instead of the estimate.
+- **Query plan comparison:** Do the query plan review for each operation before and after the change, and compare the fetches and entity hops.
 
 ## High-Impact Pitfalls
 

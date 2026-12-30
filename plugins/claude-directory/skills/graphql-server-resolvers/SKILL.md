@@ -8,12 +8,9 @@ description: >-
   SSE. Use when writing or debugging GraphQL server code or resolvers. Do not
   use for SDL-only design (use graphql-schema-and-federation).
 license: Apache-2.0
-compatibility: >-
-  Framework-agnostic guidance; optional offline checks with wg-skills >= 1.0.0.
 metadata:
   author: wundergraph
   version: "1.0.0"
-  min-cli-version: "1.0.0"
 ---
 
 # GraphQL Server & Resolver Implementation
@@ -22,17 +19,13 @@ Write resolvers that are thin, typed, authorized per object, and safe to expose,
 
 ## Step 0: Identify the Stack Before Writing Code
 
-1. Find the server framework and its major version in `package.json`, `go.mod`, `pyproject.toml`, `pom.xml`/`build.gradle`, or the `.csproj`. Never switch frameworks unless the user asks.
+1. Find the server framework and its major version in the project's dependency manifest. Never switch frameworks unless the user asks.
 2. Decide whether the project is **schema-first** (SDL files plus resolver maps or generated stubs) or **code-first** (types declared in code: Pothos, NestJS code-first, Strawberry, Hot Chocolate). gqlgen and DGS are schema-first. Follow the existing style.
-3. Find the resolver type generator if there is one (GraphQL Code Generator `typescript-resolvers`, `gqlgen generate`, DGS codegen) and regenerate after every SDL change instead of hand-writing resolver types.
+3. Find the resolver type generator if there is one (GraphQL Code Generator `typescript-resolvers`, gqlgen, DGS codegen) and regenerate after every SDL change instead of hand-writing resolver types.
 
-Optional offline checks (skip if the CLI is not installed, and say so):
-
-```sh
-WG_SKILL=graphql-server-resolvers wg-skills version --json
-```
-
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
+>
+> **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
 
 ## Decision Tree
 
@@ -60,15 +53,16 @@ WG_SKILL=graphql-server-resolvers wg-skills version --json
 
 1. Change the SDL or code-first types first, then regenerate resolver types.
 2. Implement the resolver against the service layer, with context-based auth and per-request loaders.
-3. If the SDL changed, lint it (skip when the CLI is unavailable):
-   ```sh
-   WG_SKILL=graphql-server-resolvers wg-skills schema lint --file ./schema.graphql --json
-   ```
+3. If the SDL changed, review it:
+   - Do the **schema review** (for `./schema.graphql`).
 4. Validate a representative operation against the schema:
-   ```sh
-   WG_SKILL=graphql-server-resolvers wg-skills query validate --schema ./schema.graphql --operation ./get-order.graphql --variables ./vars.json --json
-   ```
+   - Do the **operation check** (schema `./schema.graphql`, operation `./get-order.graphql`, variables `./vars.json`).
 5. Run the project's type checker and tests, and execute the operation in-process (see `graphql-testing`). Report the files changed and which checks ran.
+
+## How to Do the Checks
+
+- **Operation check:** Validate the operation against the client schema with the project's GraphQL library, code generator, or linter. Check that every field and argument exists, variable types match exactly (including custom scalars), required variables are present, and fragments fit their types. Report missing fields by type and name, and whether the operation uses `@defer`.
+- **Schema review:** Review the SDL for naming, nullability, input and payload types, unbounded lists, deprecation reasons, and Relay pagination. Use the project's GraphQL linter too if it has one.
 
 ## High-Impact Pitfalls
 

@@ -11,5 +11,5 @@
 ## 2. Detecting Concurrent Publish Races
 If a schema check reports an incompatible-type error that contradicts what is currently in Git:
 1. Check whether another subgraph pipeline published while the check was running.
-2. Verify the exact `--schema` path and `--cwd` passed to the check step.
+2. Verify the exact `schema` path and `cwd` passed to the check step.
 3. Re-run the check against fresh registry state before changing CLI versions.

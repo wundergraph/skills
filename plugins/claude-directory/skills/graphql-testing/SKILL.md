@@ -7,12 +7,9 @@ description: >-
   Use when adding, fixing, or mocking GraphQL tests on the server or client. Do
   not use for CI schema publishing (use cosmo-schema-ci).
 license: Apache-2.0
-compatibility: >-
-  Framework-agnostic guidance; optional offline schema and operation checks with wg-skills >= 1.0.0.
 metadata:
   author: wundergraph
   version: "1.0.0"
-  min-cli-version: "1.0.0"
 ---
 
 # GraphQL Testing: Server, Client, and Schema
@@ -30,7 +27,7 @@ Test GraphQL at the layer where the behaviour lives, execute real operations in-
 | SDL change | Breaking-change diff plus operation validation (below) | — |
 | N+1 regression | Statement-count test | Use `graphql-performance-and-dataloader` |
 
-Use the project's existing test runner (Vitest, Jest, `go test`, pytest, JUnit, xUnit). Do not add a new one.
+Use the project's existing test runner (Vitest, Jest, Go's standard test runner, pytest, JUnit, xUnit). Do not add a new one.
 
 ## Rules
 
@@ -45,21 +42,23 @@ Use the project's existing test runner (Vitest, Jest, `go test`, pytest, JUnit, 
 ## Workflow
 
 1. Write the operation the test will run in a `.graphql` file or a tagged string, with named operations and typed variables.
-2. Validate it against the schema before running tests (optional, offline):
-   ```sh
-   WG_SKILL=graphql-testing wg-skills query validate --schema ./schema.graphql --operation ./tests/get-order.graphql --variables ./tests/vars.json --json
-   ```
+2. Validate it against the schema before running tests (optional):
+   - Do the **operation check** (schema `./schema.graphql`, operation `./tests/get-order.graphql`, variables `./tests/vars.json`).
    For a directory of test or client operations:
-   ```sh
-   WG_SKILL=graphql-testing wg-skills operations validate --schema ./schema.graphql --ops-dir ./tests/operations --json
-   ```
+   - Do the **operation set check** (schema `./schema.graphql`, operations in `./tests/operations`).
 3. Write the test with the recipe for the framework, run it, and check that it fails when the behaviour is broken (remove the auth check or the field, and confirm the test catches it).
 4. For SDL changes, diff the old and new schema and test every operation that touches a dangerous or breaking change:
-   ```sh
-   WG_SKILL=graphql-testing wg-skills schema check --base ./schema.base.graphql --candidate ./schema.graphql --json
-   ```
+   - Do the **breaking-change check** (base `./schema.base.graphql`, candidate `./schema.graphql`).
 
-> **CLI install:** Requires `wg-skills` >= 1.0.0 on `PATH` (see https://github.com/wundergraph/skills#quick-install).
+> **Checks:** The checks named in this skill are steps for Claude, explained under "How to Do the Checks". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.
+>
+> **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.
+
+## How to Do the Checks
+
+- **Operation check:** Validate the operation against the client schema with the project's GraphQL library, code generator, or linter. Check that every field and argument exists, variable types match exactly (including custom scalars), required variables are present, and fragments fit their types. Report missing fields by type and name, and whether the operation uses `@defer`.
+- **Operation set check:** Do the operation check for every file in the folder, with the project's GraphQL code generator or linter where it has one, and list the failures by file.
+- **Breaking-change check:** Compare the base and candidate SDL with the project's schema diff tool, or type by type. Removed fields, types, or enum values, changed field types, and new required arguments or input fields are breaking. New enum values and new union members are dangerous.
 
 ## High-Impact Pitfalls
 
