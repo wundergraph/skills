@@ -259,7 +259,16 @@ try {
 
 const desired = new Map();
 
-// 1. Stamp scripts/wg.sh into every canonical skill & compute deterministic skill archive digests
+// Pins every `<npmCliPackage>@<semver>` in skill Markdown to the release version, like PIN in wg.sh.
+const PINNED_CLI_RE = new RegExp(
+  `${meta.npmCliPackage}@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?`,
+  "g"
+);
+function stampCliVersion(md) {
+  return md.replace(PINNED_CLI_RE, `${meta.npmCliPackage}@${meta.version}`);
+}
+
+// 1. Stamp scripts/wg.sh and pinned CLI versions into every canonical skill & compute deterministic skill archive digests
 const skillRecords = [];
 for (const dir of skillDirs) {
   const skillDirPath = path.join(skillsRoot, dir);
@@ -269,10 +278,14 @@ for (const dir of skillDirs) {
   const wrapperContent = makeWrapperScript(dir);
   desired.set(`skills/${dir}/scripts/wg.sh`, { content: wrapperContent, mode: 0o755 });
 
-  const archiveBuf = packSkillArchive(
-    skillDirPath,
-    new Map([["scripts/wg.sh", { content: wrapperContent, mode: 0o755 }]])
-  );
+  const overrides = new Map([["scripts/wg.sh", { content: wrapperContent, mode: 0o755 }]]);
+  for (const rel of fs.readdirSync(skillDirPath, { recursive: true }).map((f) => f.replaceAll("\\", "/"))) {
+    if (!rel.endsWith(".md")) continue;
+    const content = stampCliVersion(fs.readFileSync(path.join(skillDirPath, rel), "utf8"));
+    overrides.set(rel, { content });
+    desired.set(`skills/${dir}/${rel}`, { content });
+  }
+  const archiveBuf = packSkillArchive(skillDirPath, overrides);
   const archiveName = `skill-${fm.name || dir}-${meta.version}.tar.gz`;
   const archiveDigest = sha256Buf(archiveBuf);
   skillRecords.push({

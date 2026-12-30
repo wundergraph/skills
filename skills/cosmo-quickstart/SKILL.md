@@ -28,7 +28,7 @@ Take a developer from zero to a composed federated graph, validated router confi
 WG_SKILL=cosmo-quickstart wg-skills doctor --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 Check `data.credentialsStatus` and `data.cliVersion`. Local composition and validation work 100% offline without a Cosmo Cloud account.
 

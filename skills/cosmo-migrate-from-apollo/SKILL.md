@@ -27,7 +27,7 @@ Inventory an existing Apollo (or Hive/AppSync) setup, flag compatibility gaps up
 WG_SKILL=cosmo-migrate-from-apollo wg-skills migrate scan --dir . --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 Review `data.subgraphFiles`, `data.findings[]` (especially `severity: "gap"` items like Rhai scripts, coprocessors, `@composeDirective`, and `@cost`), `data.roverToWgcMap`, and `data.recommendedRouterConfig`.
 

@@ -1,11 +1,11 @@
 #!/bin/sh
 # Standalone installer for wg-skills (downloads SHA-256 verified GitHub Release binary).
-# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.3.0).
+# Stamped by tooling/generate-manifests.mjs from release-meta.json (v1.3.1).
 set -eu
 
 REPO="wundergraph/skills"
 BIN="wg-skills"
-VERSION="${1:-1.3.0}"
+VERSION="${1:-1.3.1}"
 INSTALL_DIR="${WG_INSTALL_DIR:-$HOME/.local/bin}"
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"

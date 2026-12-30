@@ -31,7 +31,7 @@ In a federated graph, also check how many subgraph fetches and entity hops the o
 WG_SKILL=graphql-performance-and-dataloader wg-skills plan --dir ./subgraphs --operation ./slow-query.graphql --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`. Without it, skip plan analysis and say so.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`. Without it, skip plan analysis and say so.
 
 ## Decision Tree
 

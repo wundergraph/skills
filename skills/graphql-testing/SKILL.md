@@ -59,7 +59,7 @@ Use the project's existing test runner (Vitest, Jest, `go test`, pytest, JUnit, 
    WG_SKILL=graphql-testing wg-skills schema check --base ./schema.base.graphql --candidate ./schema.graphql --json
    ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`. Without it, skip steps 2 and 4 and say so; the tests themselves do not need the CLI.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`. Without it, skip steps 2 and 4 and say so; the tests themselves do not need the CLI.
 
 ## High-Impact Pitfalls
 

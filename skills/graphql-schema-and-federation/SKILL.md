@@ -28,7 +28,7 @@ Run once at the start of the task:
 WG_SKILL=graphql-schema-and-federation wg-skills version --json
 ```
 
-> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.0.0`.
+> **CLI fallback:** If `wg-skills` is not on `PATH`, run `<skill-dir>/scripts/wg.sh` or `npx -y @wundergraph/skills-cli@1.3.1`.
 
 If this exits non-zero or reports a version below `1.0.0`, continue with the design rules and pitfalls below, show the printed install command, and tell the user which checks (lint, composition, plan diff) did not run. Never claim a schema composes or lints cleanly without running the check, and do not guess flags or simulate composition by hand.
 
