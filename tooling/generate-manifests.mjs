@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { addCheckGuide } from "./claude-directory-checks.mjs";
+import { CLI_SKILL, cliReadme, cliSkill } from "./claude-directory-cli.mjs";
 import { assertClaudeDirectoryText, renderForClaudeDirectory } from "./claude-directory-text.mjs";
 
 const ROOT = process.cwd();
@@ -542,7 +543,7 @@ desired.set("install.sh", { content: makePosixInstaller(), mode: 0o755 });
 desired.set("install.ps1", { content: makePowerShellInstaller() });
 
 // 12. Claude Official Directory subfolder plugin (plugins/claude-directory/)
-// Markdown + icon only. The directory refuses plugin text with shell commands, install steps,
+// Markdown + icon only. The directory refuses skill text with shell commands, install steps,
 // shell variables, or settings file names, so renderForClaudeDirectory() names each CLI check
 // and its inputs in prose, and assertClaudeDirectoryText() fails the build if such text remains.
 // plugin.json has no version: the directory then identifies each version by its commit.
@@ -627,12 +628,17 @@ desired.set(`${claudeDirPrefix}/README.md`, {
       ...Object.entries(skills).map(([name, summary]) => `- **${name}:** ${summary}`),
       "",
     ]),
+    "### Optional tool",
+    "",
+    `- **${CLI_SKILL}:** Run exact local checks with WunderGraph's command-line tool, if you choose to install it.`,
+    "",
     "## Checks",
     "",
     "Each skill explains the checks it uses. Claude does them with tools your project already has, such as its GraphQL linter, code generator, or tests, or by reviewing the files, and tells you which way it did each one.",
     "",
     "Some Cosmo workflows use `wgc`, WunderGraph's Cosmo command-line tool, if you have it. Its composition check works locally. Checking or publishing a schema sends it to the Cosmo control plane you are signed in to, and Claude asks before each such action.",
     "",
+    ...cliReadme(meta),
     "## Data & Privacy",
     "",
     "The plugin itself collects no data and contacts no service.",
@@ -659,6 +665,8 @@ for (const skillName of skillDirs) {
     content: addCheckGuide(renderForClaudeDirectory(fs.readFileSync(srcSkillMd, "utf8")), references),
   });
 }
+
+desired.set(`${claudeDirPrefix}/skills/${CLI_SKILL}/SKILL.md`, { content: cliSkill(meta) });
 
 assertClaudeDirectoryText(
   [...desired]

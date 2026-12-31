@@ -1,7 +1,7 @@
-// The Claude directory edition does not use the wg-skills CLI. Each CLI command becomes a named check
-// that Claude does with wgc, the project's own tools, or a review, and each skill explains its checks.
+// The skills in the Claude directory edition do not depend on the wg-skills CLI. Each CLI command becomes a
+// named check that Claude does with wgc, the project's own tools, or a review, and each skill explains its checks.
 
-const CHECKS = {
+export const CHECKS = {
   "router compose": ["composition check", "Compose all subgraph SDL files. If wgc is available, list them in a graph file and use wgc `router compose`, which works locally; otherwise use the project's own composition command. If there is neither, review the SDL files together: a non-key field defined in two subgraphs needs `@shareable` or `@override`, every field named in `@requires` or `@provides` needs `@external`, same-named types and inputs must agree, and every entity must be reachable through a `@key`. For a candidate file, use it in place of the subgraph's current one. For an excluded tag, confirm that no element with that tag is left in the client schema. The client schema is the composed schema without federation directives and `@inaccessible` elements."],
   "router config validate": ["router config check", "Compare every key in the file with the Cosmo Router configuration schema for the router version in use, including its spelling and nesting. Flag unknown or deprecated keys, literal secrets, wildcard or client-supplied identity headers, missing authentication, timeouts under one second, and placeholder subgraph IDs in static execution configs. Starting the router locally with the file confirms the result."],
   "router config render": ["effective config", "Merge the overlay over the base file key by key, and show the merged result with secrets left as placeholders."],
@@ -48,10 +48,15 @@ const OPTIONS = {
 const NAMES = Object.keys(CHECKS).sort((a, b) => b.length - a.length).join("|");
 const USE = new RegExp(`(wgc |rover |wg-skills )?\`(${NAMES})\`(?: \\(((?:[^()\`]|\`[^\`]*\`)*)\\))?`, "g");
 
+export const CLI_OFFER =
+  "> **Optional tool:** If a check had to be a review and an exact result matters, you may mention once that WunderGraph's optional wg-skills tool can do it, and that the `wg-skills-cli` skill explains it. Use the tool only if the user asks for it.";
+
 const NOTE = [
   "> **Checks:** The checks named in this skill are steps for Claude, explained under \"How to Do the Checks\". Prefer a real tool the project already has over a review by eye, and tell the user which checks used a tool and which were a review. Never report a review as a tool result.",
   ">",
   "> **Changes to shared systems:** Commands from wgc, WunderGraph's Cosmo command-line tool, can contact the user's Cosmo control plane. Before running one that does, or any step that publishes, promotes, rolls back, disables, or deletes something outside the local project, show the user the exact action and its target, and wait for their approval.",
+  ">",
+  CLI_OFFER,
 ].join("\n");
 
 // Canonical wording about the CLI's exit codes and output. Each entry must still match somewhere.
