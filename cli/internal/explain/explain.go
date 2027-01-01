@@ -86,6 +86,7 @@ var Catalog = map[string]Explanation{
 		Summary:  "Cosmo Router YAML configuration failed schema, security, or version compatibility validation.",
 		Remediation: []string{
 			"Fix unknown keys (e.g. `apollo_router_compatibility_flags`, `apollo_compatibility_flags`, `websocket`), replace hardcoded exporter secrets with `${ENV_VAR}`, and remove wildcard/spoofable header propagation rules.",
+			"Keep `${ENV_VAR}` placeholders. For `ROUTER_QUOTED_ENV_PLACEHOLDER`, only remove the quotes: the router substitutes variables before it parses the YAML, so a quoted boolean or number is read as text.",
 		},
 	},
 	"CONNECT_VALIDATION_FAILED": {
